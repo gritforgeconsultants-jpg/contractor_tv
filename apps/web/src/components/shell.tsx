@@ -19,6 +19,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { roleLabel } from "@/lib/labels";
+import { resetDemoData } from "@/services";
 import { useAction } from "@/services/queries";
 import { useCurrentSession } from "./session-gate";
 
@@ -122,7 +123,7 @@ export function Shell({
   const membership =
     session.memberships.find((m) => m.accountId === session.activeAccountId) ?? session.memberships[0]!;
   const logout = useAction((api) => api.auth.logout(), { onSuccess: () => router.replace("/login") });
-  const reset = useAction(async () => (await import("@/services/mock")).resetDemo(), {
+  const reset = useAction(async () => resetDemoData(), {
     success: "Demo data restored.",
   });
 

@@ -7,6 +7,12 @@ export async function enter(page: Page, as: "Contractor" | "Administrator") {
   await page.waitForURL(as === "Administrator" ? "**/admin" : "**/dashboard");
 }
 export async function expectAccessible(page: Page) {
+  // A half-faded element fails contrast for a moment. Judge the settled page.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity),
+  );
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();

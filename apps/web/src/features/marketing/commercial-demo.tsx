@@ -109,7 +109,7 @@ export function CommercialDemo() {
     creative.scenes.slice(0, i).reduce((s, x) => s + x.durationSec, 0),
   );
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       <div>
         <CommercialPlayer creative={creative} playback={playback} />
         <p className="mt-3 text-[0.8125rem] text-ink-3">

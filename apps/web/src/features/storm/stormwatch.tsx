@@ -75,7 +75,12 @@ function Feed({ state }: { state: StormWatchState }) {
       />
       <div className="grid border-t border-line lg:grid-cols-[minmax(0,1fr)_24rem]">
         <WeatherMap events={events} />
-        <div className="border-t border-line lg:max-h-[26rem] lg:overflow-y-auto lg:border-t-0 lg:border-l">
+        <div
+          role="region"
+          aria-label="Weather events"
+          tabIndex={0}
+          className="border-t border-line lg:max-h-[26rem] lg:overflow-y-auto lg:border-t-0 lg:border-l"
+        >
           {tab === "past" && !state.historyAvailable ? (
             <EmptyState title="History is not available">
               Your weather source does not provide past events.

@@ -41,12 +41,12 @@ test("a new customer signs up, leaves onboarding, resumes and finishes", async (
   await page.getByRole("button", { name: "Add" }).waitFor();
   await page.getByLabel("Add another service").fill("Duct cleaning");
   await page.getByRole("button", { name: "Add" }).click();
-  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("All changes saved")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Your services" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Duct cleaning" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("radio", { name: "County" }).click();
+  await page.getByRole("button", { name: "County", exact: true }).click();
   await page.getByLabel(/Find a county/).fill("Tarrant");
   await page
     .getByRole("button", { name: /Tarrant County/ })
@@ -103,17 +103,29 @@ test("a commercial is written, edited, rendered and approved", async ({ page }) 
   await page.getByRole("button", { name: "Write my commercial" }).click();
   await page.waitForURL(/studio\/crv/);
   await page.getByLabel("Headline").fill("Fresh roof. Fair price.");
-  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: /Render/ }).click();
-  await page.getByRole("button", { name: "Approve" }).click({ timeout: 25_000 });
-  const rights = page.getByRole("dialog").getByRole("checkbox");
-  if (await rights.count()) for (const box of await rights.all()) await box.check();
-  if (await page.getByRole("dialog").count())
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: /Approve/ })
-      .click();
-  await expect(page.getByText("Approved").first()).toBeVisible();
+  await expect(page.getByText("All changes saved")).toBeVisible();
+  await page.getByRole("button", { name: "Request render" }).click();
+  await expect(page.getByRole("heading", { name: "Rendering your commercial" })).toBeVisible();
+  await page.getByRole("button", { name: "Approve commercial" }).click({ timeout: 25_000 });
+  await expect(page.getByRole("heading", { name: "You approved this commercial" })).toBeVisible();
+  await expect(page.getByText("Fresh roof. Fair price.")).toHaveCount(0);
+  await expect(page.getByRole("img", { name: /Fresh roof. Fair price./ })).toBeVisible();
+});
+
+test("photos upload into the library and wrong files are refused", async ({ page }) => {
+  await enter(page, "Contractor");
+  await page.goto("/settings");
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  const input = page.locator("input[type=file]").first();
+  await input.setInputFiles({ name: "virus.exe", mimeType: "application/x-msdownload", buffer: png });
+  await expect(page.getByAltText("Your logo")).toHaveCount(0);
+  await input.setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByAltText("Your logo")).toBeVisible();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Business profile saved.")).toBeVisible();
 });
 
 test("StormWatch pause blocks activation, then approval sends to the provider", async ({ page }) => {
@@ -136,7 +148,7 @@ test("an automatic trigger needs consent", async ({ page }) => {
   await expect(page.getByRole("radio", { name: /Ask me first/ })).toBeChecked();
   await page.getByLabel("Trigger name").fill("Freeze, Tarrant");
   await page.getByRole("button", { name: "Freezing" }).click();
-  await page.getByRole("radio", { name: "County" }).click();
+  await page.getByRole("button", { name: "County", exact: true }).click();
   await page.getByLabel(/Find a county/).fill("Tarrant");
   await page
     .getByRole("button", { name: /Tarrant County/ })

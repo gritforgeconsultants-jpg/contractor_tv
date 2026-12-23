@@ -600,7 +600,7 @@ function Review({
   });
   const working = creative.status === "queued" || creative.status === "rendering";
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <Panel className="p-4">
         {creative.origin === "upload" ? (
           <UploadedVideo asset={assets.find((a) => a.id === creative.videoAssetId)} />
@@ -800,7 +800,7 @@ function Editor({ initial, assets }: { initial: Creative; assets: Asset[] }) {
           </Notice>
         )}
       </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem] 2xl:grid-cols-[17rem_minmax(0,1fr)_21rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem] 2xl:grid-cols-[17rem_minmax(0,1fr)_21rem]">
         <div className="space-y-5 2xl:col-start-2">
           <Panel className="p-4">
             <CommercialPlayer

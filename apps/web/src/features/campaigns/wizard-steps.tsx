@@ -507,7 +507,7 @@ export function BudgetDatesStep({ quote }: { quote: React.ReactNode }) {
   ]);
   const provider = useProviders().data?.find((p) => p.id === providerId);
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-6">
         <div>
           <p className="mb-1.5 text-sm font-semibold">Budget type</p>
@@ -720,7 +720,7 @@ export function ReviewStep({ quote, terms, rights, onTerms, onRights, showErrors
     </section>
   );
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-4">
         {creative && (
           <section className="rounded-xl border border-line bg-surface p-5 shadow-panel">

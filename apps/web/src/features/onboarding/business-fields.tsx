@@ -107,7 +107,7 @@ export function BrandFields() {
   const logo = assets.find((a) => a.id === logoAssetId);
   const set = (brandColors: typeof colors) => setValue("brandColors", brandColors, { shouldDirty: true });
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-2">
       <div className="space-y-5">
         <Field
           group

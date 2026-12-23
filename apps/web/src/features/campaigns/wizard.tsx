@@ -160,7 +160,7 @@ function Wizard({ draft }: { draft: CampaignDraft }) {
         title={values.name || "New campaign"}
         actions={<SaveStatus state={autosave.state} />}
       />
-      <div className="grid items-start gap-6 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
         <div className="lg:sticky lg:top-6">
           <Stepper
             steps={[...STEPS]}
