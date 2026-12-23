@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/hanken-grotesk/index.css";
+@import "@ctv/ui/styles.css";
+@source "../../../../packages/ui/src";
+
+.recharts-wrapper :focus-visible {
+  outline: none;
+}
+.mapboxgl-popup-content {
+  font-family: var(--font-sans);
+}

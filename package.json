@@ -1,0 +1,35 @@
+{
+  "name": "contractortv",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @ctv/web dev",
+    "build": "pnpm --filter @ctv/web build",
+    "start": "pnpm --filter @ctv/web start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:e2e": "pnpm --filter @ctv/web test:e2e",
+    "docs:api": "pnpm --filter @ctv/contracts docs:api",
+    "docs:check": "pnpm --filter @ctv/contracts docs:api --check",
+    "data:geo": "node scripts/generate-geo.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm docs:check && pnpm build"
+  },
+  "devDependencies": {
+    "d3-delaunay": "^6.0.6",
+    "d3-geo": "^3.1.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.3",
+    "polygon-clipping": "^0.15.7",
+    "prettier": "^3.10.3",
+    "topojson-client": "^3.1.0",
+    "typescript": "6.0.3",
+    "us-atlas": "^3.0.1",
+    "zipcodes": "^8.0.0"
+  }
+}

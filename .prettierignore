@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+.next
+docs/API_CONTRACTS.md
+apps/web/src/data/*.json
+playwright-report
+test-results
+next-env.d.ts
