@@ -24,7 +24,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard /> },
         { href: "/campaigns", label: "Campaigns", icon: <Tv /> },
         { href: "/studio", label: "Commercials", icon: <Clapperboard /> },
-        { href: "/stormwatch", label: "StormWatch", icon: <CloudLightning />, badge: <Count n={matches} label="waiting for approval" /> },
+        {
+          href: "/stormwatch",
+          label: "StormWatch",
+          icon: <CloudLightning />,
+          badge: <Count n={matches} label="waiting for approval" />,
+        },
         { href: "/leads", label: "Leads", icon: <Inbox />, badge: <Count n={leads} label="new" /> },
         { href: "/billing", label: "Billing", icon: <CreditCard /> },
         { href: "/settings", label: "Settings", icon: <Settings /> },

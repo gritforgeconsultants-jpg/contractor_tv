@@ -18,9 +18,33 @@ export function speak(text: string, voice: Pick<VoiceOption, "pitch" | "rate"> |
 export const stopSpeaking = () => canSpeak() && speechSynthesis.cancel();
 
 const beds: Record<string, { chords: number[][]; seconds: number }> = {
-  mus_porch: { chords: [[196, 247, 294], [220, 262, 330], [165, 247, 330], [147, 220, 294]], seconds: 2 },
-  mus_daybreak: { chords: [[262, 330, 392], [294, 370, 440], [330, 392, 494], [349, 440, 523]], seconds: 1.5 },
-  mus_steady: { chords: [[147, 220, 262], [131, 196, 262], [117, 175, 233], [131, 196, 247]], seconds: 2.5 },
+  mus_porch: {
+    chords: [
+      [196, 247, 294],
+      [220, 262, 330],
+      [165, 247, 330],
+      [147, 220, 294],
+    ],
+    seconds: 2,
+  },
+  mus_daybreak: {
+    chords: [
+      [262, 330, 392],
+      [294, 370, 440],
+      [330, 392, 494],
+      [349, 440, 523],
+    ],
+    seconds: 1.5,
+  },
+  mus_steady: {
+    chords: [
+      [147, 220, 262],
+      [131, 196, 262],
+      [117, 175, 233],
+      [131, 196, 247],
+    ],
+    seconds: 2.5,
+  },
 };
 /** Starts a quiet looping bed. Returns a function that stops it. */
 export function playMusic(id: string): () => void {

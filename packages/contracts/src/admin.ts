@@ -16,12 +16,26 @@ export const AdminCustomer = z.object({
 });
 export type AdminCustomer = z.infer<typeof AdminCustomer>;
 
-export const CampaignReview = z.object({ id: Id, customerName: z.string(), submittedAt: IsoDateTime, campaign: Campaign });
+export const CampaignReview = z.object({
+  id: Id,
+  customerName: z.string(),
+  submittedAt: IsoDateTime,
+  campaign: Campaign,
+});
 export type CampaignReview = z.infer<typeof CampaignReview>;
-export const CreativeReview = z.object({ id: Id, customerName: z.string(), submittedAt: IsoDateTime, creative: Creative });
+export const CreativeReview = z.object({
+  id: Id,
+  customerName: z.string(),
+  submittedAt: IsoDateTime,
+  creative: Creative,
+});
 export type CreativeReview = z.infer<typeof CreativeReview>;
 export const ReviewDecision = z
-  .object({ id: Id, decision: z.enum(["approve", "request_changes", "reject"]), note: z.string().max(500).default("") })
+  .object({
+    id: Id,
+    decision: z.enum(["approve", "request_changes", "reject"]),
+    note: z.string().max(500).default(""),
+  })
   .refine((d) => d.decision === "approve" || d.note.trim().length >= 5, {
     path: ["note"],
     message: "Tell the customer what needs to change",

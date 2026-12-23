@@ -2,7 +2,18 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Button, Chips, ErrorState, Field, Input, Meter, MoneyInput, ProvenanceBadge, Stepper, TooltipProvider } from "./index";
+import {
+  Button,
+  Chips,
+  ErrorState,
+  Field,
+  Input,
+  Meter,
+  MoneyInput,
+  ProvenanceBadge,
+  Stepper,
+  TooltipProvider,
+} from "./index";
 
 describe("Field", () => {
   it("connects label, hint and error to the control", () => {

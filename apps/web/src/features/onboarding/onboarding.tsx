@@ -12,14 +12,60 @@ import { DemoBanner } from "@/components/shell";
 import { useAutosave } from "@/lib/use-autosave";
 import { api, isMockMode } from "@/services";
 import { errorMessage, useAction } from "@/services/queries";
-import { AreaFields, BrandFields, BudgetFields, CompanyFields, ServicesFields, emptyBusiness } from "./business-fields";
+import {
+  AreaFields,
+  BrandFields,
+  BudgetFields,
+  CompanyFields,
+  ServicesFields,
+  emptyBusiness,
+} from "./business-fields";
 
-const steps: { title: string; intro: string; fields: (keyof BusinessProfileInput)[]; body: () => React.ReactNode }[] = [
-  { title: "Your business", intro: "We use this in your commercials and on invoices.", fields: ["businessName", "industry", "website", "phone", "address", "contactName", "contactEmail", "licenseNumber"], body: CompanyFields },
-  { title: "Your brand", intro: "Your logo and colors carry through every commercial.", fields: ["brandColors", "logoAssetId"], body: BrandFields },
-  { title: "Your services", intro: "Choose everything you might want to advertise.", fields: ["services"], body: ServicesFields },
-  { title: "Your service area", intro: "Where do you want jobs? You can narrow this for each campaign.", fields: ["serviceAreas"], body: AreaFields },
-  { title: "Budget and goals", intro: "Nothing is charged now. This sets your starting point.", fields: ["averageJobValueCents", "monthlyBudgetCents", "objectives"], body: BudgetFields },
+const steps: {
+  title: string;
+  intro: string;
+  fields: (keyof BusinessProfileInput)[];
+  body: () => React.ReactNode;
+}[] = [
+  {
+    title: "Your business",
+    intro: "We use this in your commercials and on invoices.",
+    fields: [
+      "businessName",
+      "industry",
+      "website",
+      "phone",
+      "address",
+      "contactName",
+      "contactEmail",
+      "licenseNumber",
+    ],
+    body: CompanyFields,
+  },
+  {
+    title: "Your brand",
+    intro: "Your logo and colors carry through every commercial.",
+    fields: ["brandColors", "logoAssetId"],
+    body: BrandFields,
+  },
+  {
+    title: "Your services",
+    intro: "Choose everything you might want to advertise.",
+    fields: ["services"],
+    body: ServicesFields,
+  },
+  {
+    title: "Your service area",
+    intro: "Where do you want jobs? You can narrow this for each campaign.",
+    fields: ["serviceAreas"],
+    body: AreaFields,
+  },
+  {
+    title: "Budget and goals",
+    intro: "Nothing is charged now. This sets your starting point.",
+    fields: ["averageJobValueCents", "monthlyBudgetCents", "objectives"],
+    body: BudgetFields,
+  },
 ];
 
 /** Contract issues that belong to one step, as [path, message]. */
@@ -40,12 +86,16 @@ function Form({ draft }: { draft: OnboardingDraft }) {
   const router = useRouter();
   const qc = useQueryClient();
   const saved = draft.values as Partial<BusinessProfileInput>;
-  const form = useForm<BusinessProfileInput>({ defaultValues: { ...emptyBusiness, ...saved, address: { ...emptyBusiness.address, ...saved.address } } });
+  const form = useForm<BusinessProfileInput>({
+    defaultValues: { ...emptyBusiness, ...saved, address: { ...emptyBusiness.address, ...saved.address } },
+  });
   const values = useWatch({ control: form.control }) as BusinessProfileInput;
   const [step, setStep] = useState(Math.min(draft.step, steps.length - 1));
   const [furthest, setFurthest] = useState(step);
   const heading = useRef<HTMLHeadingElement>(null);
-  const autosave = useAutosave((v: { step: number; values: BusinessProfileInput }) => api.onboarding.save({ step: v.step, values: { ...v.values } }));
+  const autosave = useAutosave((v: { step: number; values: BusinessProfileInput }) =>
+    api.onboarding.save({ step: v.step, values: { ...v.values } }),
+  );
   const { schedule } = autosave;
   const first = useRef(true);
   useEffect(() => {
@@ -53,21 +103,26 @@ function Form({ draft }: { draft: OnboardingDraft }) {
     else schedule({ step, values });
   }, [step, values, schedule]);
 
-  const finish = useAction(async (client, v: BusinessProfileInput) => {
-    await autosave.flush();
-    return client.onboarding.complete(v);
-  }, {
-    toastError: false,
-    onSuccess: () => {
-      void qc.invalidateQueries();
-      router.replace("/dashboard");
+  const finish = useAction(
+    async (client, v: BusinessProfileInput) => {
+      await autosave.flush();
+      return client.onboarding.complete(v);
     },
-  });
+    {
+      toastError: false,
+      onSuccess: () => {
+        void qc.invalidateQueries();
+        router.replace("/dashboard");
+      },
+    },
+  );
   const logout = useAction((client) => client.auth.logout(), { onSuccess: () => router.replace("/login") });
 
   function show(errors: [string, string][]) {
     form.clearErrors();
-    errors.forEach(([path, message], i) => form.setError(path as Path<BusinessProfileInput>, { type: "step", message }, { shouldFocus: i === 0 }));
+    errors.forEach(([path, message], i) =>
+      form.setError(path as Path<BusinessProfileInput>, { type: "step", message }, { shouldFocus: i === 0 }),
+    );
     return errors.length > 0;
   }
   function go(to: number) {
@@ -100,13 +155,25 @@ function Form({ draft }: { draft: OnboardingDraft }) {
           <Logo />
           <div className="flex items-center gap-3">
             <SaveStatus state={autosave.state} />
-            <Button variant="ghost" size="sm" onClick={() => void autosave.flush().catch(() => {}).then(() => logout.mutate(undefined))}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                void autosave
+                  .flush()
+                  .catch(() => {})
+                  .then(() => logout.mutate(undefined))
+              }
+            >
               <LogOut /> Save and exit
             </Button>
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <main
+        id="main"
+        className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)]"
+      >
         <div>
           <Stepper steps={steps.map((s) => s.title)} current={step} reachable={furthest} onSelect={go} />
           <div className="mt-5 hidden px-2.5 lg:block">
@@ -131,7 +198,9 @@ function Form({ draft }: { draft: OnboardingDraft }) {
           {finish.error ? (
             <Notice tone="critical" role="alert" className="mt-6">
               {errorMessage(finish.error)}
-              {finish.error instanceof ApiError && finish.error.fieldErrors && <span className="block">{Object.values(finish.error.fieldErrors).join(" ")}</span>}
+              {finish.error instanceof ApiError && finish.error.fieldErrors && (
+                <span className="block">{Object.values(finish.error.fieldErrors).join(" ")}</span>
+              )}
             </Notice>
           ) : null}
           <div className="mt-8 flex justify-between border-t border-line pt-5">
@@ -139,7 +208,8 @@ function Form({ draft }: { draft: OnboardingDraft }) {
               Back
             </Button>
             <Button type="submit" loading={finish.isPending}>
-              {step === steps.length - 1 ? "Finish setup" : "Continue"} {step < steps.length - 1 && <ArrowRight />}
+              {step === steps.length - 1 ? "Finish setup" : "Continue"}{" "}
+              {step < steps.length - 1 && <ArrowRight />}
             </Button>
           </div>
         </form>
@@ -149,6 +219,12 @@ function Form({ draft }: { draft: OnboardingDraft }) {
 }
 
 export function OnboardingScreen() {
-  const draft = useQuery({ queryKey: ["onboarding"], queryFn: () => api.onboarding.get(), gcTime: 0, staleTime: Infinity, refetchOnWindowFocus: false });
+  const draft = useQuery({
+    queryKey: ["onboarding"],
+    queryFn: () => api.onboarding.get(),
+    gcTime: 0,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
   return <Async query={draft}>{(d) => <Form draft={d} />}</Async>;
 }

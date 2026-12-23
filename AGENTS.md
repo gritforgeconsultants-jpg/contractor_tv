@@ -2,11 +2,11 @@
 
 Two agents share this repository. Stay on your side of the contract.
 
-| Owner | Paths |
-|---|---|
-| Frontend (Claude) | `apps/web`, `packages/ui`, `docs` other than backend docs |
-| Backend (Codex) | `apps/worker`, `packages/database`, `packages/integrations`, `supabase`, `apps/web/src/app/api` if route handlers are chosen |
-| **Shared** | `packages/contracts`, `packages/config`. Propose changes in their own commit and run `pnpm docs:api` |
+| Owner             | Paths                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Frontend (Claude) | `apps/web`, `packages/ui`, `docs` other than backend docs                                                                    |
+| Backend (Codex)   | `apps/worker`, `packages/database`, `packages/integrations`, `supabase`, `apps/web/src/app/api` if route handlers are chosen |
+| **Shared**        | `packages/contracts`, `packages/config`. Propose changes in their own commit and run `pnpm docs:api`                         |
 
 ## Commands
 

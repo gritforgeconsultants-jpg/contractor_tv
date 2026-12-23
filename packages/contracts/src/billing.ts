@@ -68,7 +68,12 @@ export const BillingOverview = z.object({
   invoices: z.array(Invoice),
   transactions: z.array(Transaction),
   limits: SpendingLimits,
-  monthToDate: z.object({ mediaCents: Cents, platformFeeCents: Cents, productionCents: Cents, subscriptionCents: Cents }),
+  monthToDate: z.object({
+    mediaCents: Cents,
+    platformFeeCents: Cents,
+    productionCents: Cents,
+    subscriptionCents: Cents,
+  }),
   asOf: IsoDateTime,
 });
 export type BillingOverview = z.infer<typeof BillingOverview>;

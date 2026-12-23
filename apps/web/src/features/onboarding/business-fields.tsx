@@ -41,7 +41,9 @@ export function CompanyFields() {
         <Input autoComplete="organization" {...register("businessName")} />
       </Field>
       <Field label="Trade" error={e.industry?.message} required>
-        <Select {...register("industry", { onChange: () => setValue("services", [], { shouldDirty: true }) })}>
+        <Select
+          {...register("industry", { onChange: () => setValue("services", [], { shouldDirty: true }) })}
+        >
           {options(industryLabel).map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
@@ -52,7 +54,12 @@ export function CompanyFields() {
       <Field label="Website" error={e.website?.message} required>
         <Input inputMode="url" autoComplete="url" placeholder="yourcompany.com" {...register("website")} />
       </Field>
-      <Field label="Business phone" hint="Calls from your ads forward here." error={e.phone?.message} required>
+      <Field
+        label="Business phone"
+        hint="Calls from your ads forward here."
+        error={e.phone?.message}
+        required
+      >
         <Input inputMode="tel" autoComplete="tel" {...register("phone")} />
       </Field>
       <Field label="Street address" className="sm:col-span-2" error={e.address?.street?.message} required>
@@ -75,7 +82,12 @@ export function CompanyFields() {
       <Field label="Contact email" error={e.contactEmail?.message} required>
         <Input type="email" autoComplete="email" {...register("contactEmail")} />
       </Field>
-      <Field label="License number" optional hint="Some states require it in advertising." error={e.licenseNumber?.message}>
+      <Field
+        label="License number"
+        optional
+        hint="Some states require it in advertising."
+        error={e.licenseNumber?.message}
+      >
         <Input {...register("licenseNumber")} />
       </Field>
     </div>
@@ -84,20 +96,37 @@ export function CompanyFields() {
 
 export function BrandFields() {
   const { watch, setValue } = useBusinessForm();
-  const [colors, logoAssetId, businessName, phone, website] = watch(["brandColors", "logoAssetId", "businessName", "phone", "website"]);
+  const [colors, logoAssetId, businessName, phone, website] = watch([
+    "brandColors",
+    "logoAssetId",
+    "businessName",
+    "phone",
+    "website",
+  ]);
   const assets = useAssets().data ?? [];
   const logo = assets.find((a) => a.id === logoAssetId);
   const set = (brandColors: typeof colors) => setValue("brandColors", brandColors, { shouldDirty: true });
   return (
     <div className="grid items-start gap-8 lg:grid-cols-2">
       <div className="space-y-5">
-        <Field group label="Company logo" hint="PNG with a clear background works best. No logo? We use your business name.">
+        <Field
+          group
+          label="Company logo"
+          hint="PNG with a clear background works best. No logo? We use your business name."
+        >
           <div className="flex flex-wrap items-center gap-3">
             {logo && (
               // eslint-disable-next-line @next/next/no-img-element -- signed or in-browser URL
-              <img src={logo.url} alt="Your logo" className="h-14 max-w-40 rounded-lg border border-line bg-white object-contain p-2" />
+              <img
+                src={logo.url}
+                alt="Your logo"
+                className="h-14 max-w-40 rounded-lg border border-line bg-white object-contain p-2"
+              />
             )}
-            <UploadButton kinds={["logo"]} onUploaded={(a) => setValue("logoAssetId", a.id, { shouldDirty: true })}>
+            <UploadButton
+              kinds={["logo"]}
+              onUploaded={(a) => setValue("logoAssetId", a.id, { shouldDirty: true })}
+            >
               {logo ? "Replace logo" : "Upload logo"}
             </UploadButton>
             {logo && (
@@ -108,8 +137,16 @@ export function BrandFields() {
           </div>
         </Field>
         <div className="grid grid-cols-2 gap-4">
-          <ColorField label="Main color" value={colors.primary} onChange={(primary) => set({ ...colors, primary })} />
-          <ColorField label="Accent color" value={colors.secondary} onChange={(secondary) => set({ ...colors, secondary })} />
+          <ColorField
+            label="Main color"
+            value={colors.primary}
+            onChange={(primary) => set({ ...colors, primary })}
+          />
+          <ColorField
+            label="Accent color"
+            value={colors.secondary}
+            onChange={(secondary) => set({ ...colors, secondary })}
+          />
         </div>
       </div>
       <div>
@@ -117,7 +154,29 @@ export function BrandFields() {
         <CommercialFrame
           label="Sample end card with your colors"
           assets={assets}
-          creative={{ brandColors: colors, businessName, phone, qrUrl: website, logoAssetId: logoAssetId ?? null, scenes: [{ id: "end", label: "End", durationSec: 5, backdrop: "brand", assetId: null, headline: businessName || "Your business", subline: "Call or scan today.", voiceover: "", textPosition: "center", showLogo: true, showPhone: true, showQr: true }] }}
+          creative={{
+            brandColors: colors,
+            businessName,
+            phone,
+            qrUrl: website,
+            logoAssetId: logoAssetId ?? null,
+            scenes: [
+              {
+                id: "end",
+                label: "End",
+                durationSec: 5,
+                backdrop: "brand",
+                assetId: null,
+                headline: businessName || "Your business",
+                subline: "Call or scan today.",
+                voiceover: "",
+                textPosition: "center",
+                showLogo: true,
+                showPhone: true,
+                showQr: true,
+              },
+            ],
+          }}
         />
       </div>
     </div>
@@ -142,7 +201,11 @@ export function ServicesFields() {
         return (
           <div className="space-y-5">
             <Field group label="Services you offer" error={formState.errors.services?.message}>
-              <Chips options={all.map((s) => ({ value: s, label: s }))} value={field.value} onChange={field.onChange} />
+              <Chips
+                options={all.map((s) => ({ value: s, label: s }))}
+                value={field.value}
+                onChange={field.onChange}
+              />
             </Field>
             <div className="flex max-w-md items-end gap-2">
               <Field label="Add another service" className="flex-1">
@@ -171,7 +234,22 @@ export function ServicesFields() {
 
 export function AreaFields() {
   const { control, formState } = useBusinessForm();
-  return <Controller control={control} name="serviceAreas" render={({ field }) => <AreaPicker include={field.value} exclude={[]} allowExclusions={false} allowTerritories={false} error={formState.errors.serviceAreas?.message} onChange={(a) => field.onChange(a.include)} />} />;
+  return (
+    <Controller
+      control={control}
+      name="serviceAreas"
+      render={({ field }) => (
+        <AreaPicker
+          include={field.value}
+          exclude={[]}
+          allowExclusions={false}
+          allowTerritories={false}
+          error={formState.errors.serviceAreas?.message}
+          onChange={(a) => field.onChange(a.include)}
+        />
+      )}
+    />
+  );
 }
 
 export function BudgetFields() {
@@ -180,22 +258,48 @@ export function BudgetFields() {
   return (
     <div className="space-y-6">
       <div className="grid gap-5 sm:grid-cols-2">
-        <Controller control={control} name="averageJobValueCents" render={({ field }) => (
-          <Field label="Average job value" hint="A rough number is fine. It helps judge whether a lead is worth its cost." error={e.averageJobValueCents?.message} required>
-            <MoneyInput value={field.value || null} onChange={(v) => field.onChange(v ?? 0)} />
-          </Field>
-        )} />
-        <Controller control={control} name="monthlyBudgetCents" render={({ field }) => (
-          <Field label="Monthly advertising budget" hint="You can change it for every campaign. Below about $1,500, results are hard to measure." error={e.monthlyBudgetCents?.message} required>
-            <MoneyInput value={field.value || null} onChange={(v) => field.onChange(v ?? 0)} />
-          </Field>
-        )} />
+        <Controller
+          control={control}
+          name="averageJobValueCents"
+          render={({ field }) => (
+            <Field
+              label="Average job value"
+              hint="A rough number is fine. It helps judge whether a lead is worth its cost."
+              error={e.averageJobValueCents?.message}
+              required
+            >
+              <MoneyInput value={field.value || null} onChange={(v) => field.onChange(v ?? 0)} />
+            </Field>
+          )}
+        />
+        <Controller
+          control={control}
+          name="monthlyBudgetCents"
+          render={({ field }) => (
+            <Field
+              label="Monthly advertising budget"
+              hint="You can change it for every campaign. Below about $1,500, results are hard to measure."
+              error={e.monthlyBudgetCents?.message}
+              required
+            >
+              <MoneyInput value={field.value || null} onChange={(v) => field.onChange(v ?? 0)} />
+            </Field>
+          )}
+        />
       </div>
-      <Controller control={control} name="objectives" render={({ field }) => (
-        <Field group label="What do you want from TV advertising?" error={e.objectives?.message}>
-          <Chips<CampaignObjective> options={options(objectiveLabel)} value={field.value} onChange={field.onChange} />
-        </Field>
-      )} />
+      <Controller
+        control={control}
+        name="objectives"
+        render={({ field }) => (
+          <Field group label="What do you want from TV advertising?" error={e.objectives?.message}>
+            <Chips<CampaignObjective>
+              options={options(objectiveLabel)}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          </Field>
+        )}
+      />
     </div>
   );
 }

@@ -10,11 +10,15 @@ export const STAGE = { w: 1600, h: 900 };
 const SAFE = { x: 88, y: 56 };
 const FADE = 0.35;
 
-export type RenderableCreative = Pick<Creative, "scenes" | "brandColors" | "businessName" | "phone" | "qrUrl" | "logoAssetId">;
+export type RenderableCreative = Pick<
+  Creative,
+  "scenes" | "brandColors" | "businessName" | "phone" | "qrUrl" | "logoAssetId"
+>;
 export type MediaMap = Map<string, HTMLImageElement | HTMLVideoElement>;
 type Ctx = CanvasRenderingContext2D;
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+const rgb = (hex: string) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 /** Blend a toward b. */
 function mix(a: string, b: string, t: number) {
   const x = rgb(a);
@@ -22,7 +26,9 @@ function mix(a: string, b: string, t: number) {
   return `rgb(${x.map((v, i) => Math.round(v + (y[i]! - v) * t)).join(",")})`;
 }
 export function readableOn(hex: string): "#ffffff" | "#0a1730" {
-  const [r, g, b] = rgb(hex).map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+  const [r, g, b] = rgb(hex).map((v) =>
+    (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+  ) as [number, number, number];
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.058 ? "#ffffff" : "#0a1730";
 }
@@ -31,7 +37,8 @@ export function sceneAt(scenes: Scene[], time: number): { index: number; local: 
   let start = 0;
   for (let i = 0; i < scenes.length; i++) {
     const end = start + scenes[i]!.durationSec;
-    if (time < end || i === scenes.length - 1) return { index: i, local: Math.min(time - start, scenes[i]!.durationSec) };
+    if (time < end || i === scenes.length - 1)
+      return { index: i, local: Math.min(time - start, scenes[i]!.durationSec) };
     start = end;
   }
   return { index: 0, local: 0 };
@@ -65,7 +72,13 @@ const sky = (c: Ctx, top: string, bottom: string, h = 900) => {
   c.fillRect(0, 0, 1600, h);
 };
 const cloud = (c: Ctx, fill: string, x: number, y: number, s: number) => {
-  for (const [dx, dy, r] of [[-70, 14, 44], [-20, -12, 62], [48, 0, 52], [96, 20, 34]] as const) disc(c, fill, x + dx * s, y + dy * s, r * s);
+  for (const [dx, dy, r] of [
+    [-70, 14, 44],
+    [-20, -12, 62],
+    [48, 0, 52],
+    [96, 20, 34],
+  ] as const)
+    disc(c, fill, x + dx * s, y + dy * s, r * s);
   rect(c, fill, x - 110 * s, y + 12 * s, 240 * s, 44 * s, 22 * s);
 };
 const tree = (c: Ctx, x: number, y: number, s: number, leaf: string, trunk = "#5b4636") => {
@@ -210,7 +223,14 @@ const painters: Record<Backdrop, Painter> = {
     for (let row = 0; row < 18; row++)
       for (let i = -8; i < 22; i++) {
         const shade = ((row * 7 + i * 13) % 5) / 5;
-        rect(c, mix(p, shade > 0.5 ? "#ffffff" : "#000000", 0.05 + Math.abs(shade - 0.4) * 0.16), i * 96 + (row % 2) * 48 - 240, 524 + row * 52, 92, 48);
+        rect(
+          c,
+          mix(p, shade > 0.5 ? "#ffffff" : "#000000", 0.05 + Math.abs(shade - 0.4) * 0.16),
+          i * 96 + (row % 2) * 48 - 240,
+          524 + row * 52,
+          92,
+          48,
+        );
       }
     c.restore();
     c.strokeStyle = mix(p, "#000000", 0.4);
@@ -260,7 +280,8 @@ const painters: Record<Backdrop, Painter> = {
     rect(c, "#d9cbb0", 0, 452, 1600, 14);
     rect(c, "#d9cbb0", 0, 548, 1600, 14);
     rect(c, "#76a85f", 0, 590, 1600, 320);
-    for (let i = 0; i < 6; i++) poly(c, "#82b46a", i * 300 - 60, 590, i * 300 + 70, 590, i * 390 - 40, 900, i * 390 - 260, 900);
+    for (let i = 0; i < 6; i++)
+      poly(c, "#82b46a", i * 300 - 60, 590, i * 300 + 70, 590, i * 390 - 40, 900, i * 390 - 260, 900);
     tree(c, 250, 640, 1.5, "#558a4d");
     disc(c, "#5f9455", 620, 610, 70);
     disc(c, s, 602, 588, 11);
@@ -312,14 +333,34 @@ const painters: Record<Backdrop, Painter> = {
       disc(c, "#1f2a3d", x, 792, 66);
       disc(c, "#c9d0d9", x, 792, 30);
       const a = roll * 9;
-      for (let i = 0; i < 5; i++) disc(c, "#1f2a3d", x + Math.cos(a + (i * Math.PI) / 2.5) * 17, 792 + Math.sin(a + (i * Math.PI) / 2.5) * 17, 5);
+      for (let i = 0; i < 5; i++)
+        disc(
+          c,
+          "#1f2a3d",
+          x + Math.cos(a + (i * Math.PI) / 2.5) * 17,
+          792 + Math.sin(a + (i * Math.PI) / 2.5) * 17,
+          5,
+        );
     }
     c.restore();
   },
   brand: (c, t, p, s) => {
     rect(c, p, 0, 0, 1600, 900);
     const rise = 1 - (1 - Math.min(1, t / 0.7)) ** 3;
-    poly(c, mix(p, "#000000", 0.22), 0, 900, 0, 900 - 40 * rise, 800, 900 - 215 * rise, 1600, 900 - 40 * rise, 1600, 900);
+    poly(
+      c,
+      mix(p, "#000000", 0.22),
+      0,
+      900,
+      0,
+      900 - 40 * rise,
+      800,
+      900 - 215 * rise,
+      1600,
+      900 - 40 * rise,
+      1600,
+      900,
+    );
     c.strokeStyle = s;
     c.lineWidth = 18;
     c.beginPath();
@@ -369,13 +410,20 @@ function drawQr(c: Ctx, url: string, x: number, y: number, size: number) {
   rect(c, "#ffffff", x, y, size, size, 12);
   const cell = (size - 40) / code.size;
   c.fillStyle = "#0a1730";
-  for (let r = 0; r < code.size; r++) for (let q = 0; q < code.size; q++) if (code.data[r * code.size + q]) c.fillRect(x + 20 + q * cell, y + 20 + r * cell, cell + 0.4, cell + 0.4);
+  for (let r = 0; r < code.size; r++)
+    for (let q = 0; q < code.size; q++)
+      if (code.data[r * code.size + q])
+        c.fillRect(x + 20 + q * cell, y + 20 + r * cell, cell + 0.4, cell + 0.4);
 }
 
 function drawMedia(c: Ctx, media: HTMLImageElement | HTMLVideoElement, progress: number) {
-  const [w, h] = media instanceof HTMLVideoElement ? [media.videoWidth, media.videoHeight] : [media.naturalWidth, media.naturalHeight];
+  const [w, h] =
+    media instanceof HTMLVideoElement
+      ? [media.videoWidth, media.videoHeight]
+      : [media.naturalWidth, media.naturalHeight];
   if (!w || !h) return false;
-  const scale = Math.max(1600 / w, 900 / h) * (media instanceof HTMLVideoElement ? 1 : 1.02 + progress * 0.07);
+  const scale =
+    Math.max(1600 / w, 900 / h) * (media instanceof HTMLVideoElement ? 1 : 1.02 + progress * 0.07);
   c.drawImage(media, 800 - (w * scale) / 2, 450 - (h * scale) / 2, w * scale, h * scale);
   return true;
 }
@@ -383,7 +431,8 @@ function drawMedia(c: Ctx, media: HTMLImageElement | HTMLVideoElement, progress:
 function drawScene(c: Ctx, creative: RenderableCreative, scene: Scene, t: number, media: MediaMap) {
   const { primary, secondary } = creative.brandColors;
   const item = scene.assetId ? media.get(scene.assetId) : undefined;
-  if (!item || !drawMedia(c, item, t / scene.durationSec)) painters[scene.backdrop](c, t, primary, secondary, creative.businessName);
+  if (!item || !drawMedia(c, item, t / scene.durationSec))
+    painters[scene.backdrop](c, t, primary, secondary, creative.businessName);
 
   const enter = 1 - (1 - Math.min(1, t / 0.5)) ** 3;
   const card = scene.backdrop === "brand" && !item;
@@ -401,7 +450,13 @@ function drawScene(c: Ctx, creative: RenderableCreative, scene: Scene, t: number
     let y = scene.textPosition === "top" ? 200 : scene.textPosition === "bottom" ? 480 : 330;
     if (scene.showLogo && logo instanceof HTMLImageElement && logo.naturalWidth) {
       const k = Math.min(340 / logo.naturalWidth, 150 / logo.naturalHeight);
-      c.drawImage(logo, cx - (logo.naturalWidth * k) / 2, y - 100 - logo.naturalHeight * k, logo.naturalWidth * k, logo.naturalHeight * k);
+      c.drawImage(
+        logo,
+        cx - (logo.naturalWidth * k) / 2,
+        y - 100 - logo.naturalHeight * k,
+        logo.naturalWidth * k,
+        logo.naturalHeight * k,
+      );
     }
     fitFont(c, scene.headline, showQr ? 940 : 1300, 104, 800);
     c.fillText(scene.headline, cx, y);
@@ -440,7 +495,12 @@ function drawScene(c: Ctx, creative: RenderableCreative, scene: Scene, t: number
     const subWidth = Math.max(0, ...sub.map((l) => c.measureText(l).width));
     const width = Math.max(headWidth, subWidth) + 92;
     const height = 50 + head.length * 80 + sub.length * 50 + (sub.length ? 6 : 0);
-    const y = scene.textPosition === "top" ? SAFE.y : scene.textPosition === "center" ? 450 - height / 2 : 900 - SAFE.y - height;
+    const y =
+      scene.textPosition === "top"
+        ? SAFE.y
+        : scene.textPosition === "center"
+          ? 450 - height / 2
+          : 900 - SAFE.y - height;
     const x = SAFE.x - (1 - enter) * 60;
     c.globalAlpha = enter;
     rect(c, primary, x, y, width, height, 10);
@@ -478,11 +538,24 @@ function drawScene(c: Ctx, creative: RenderableCreative, scene: Scene, t: number
     c.textBaseline = "middle";
     c.fillText(creative.phone, SAFE.x + w / 2, topY + 45);
   }
-  if (showQr) drawQr(c, creative.qrUrl, 1600 - SAFE.x - 230, scene.textPosition === "bottom" ? 900 - SAFE.y - 230 : 335, 230);
+  if (showQr)
+    drawQr(
+      c,
+      creative.qrUrl,
+      1600 - SAFE.x - 230,
+      scene.textPosition === "bottom" ? 900 - SAFE.y - 230 : 335,
+      230,
+    );
 }
 
 /** Draws the commercial at `time` seconds, crossfading between scenes. */
-export function drawFrame(c: Ctx, creative: RenderableCreative, time: number, media: MediaMap, watermark = false) {
+export function drawFrame(
+  c: Ctx,
+  creative: RenderableCreative,
+  time: number,
+  media: MediaMap,
+  watermark = false,
+) {
   const { width, height } = c.canvas;
   c.setTransform(width / STAGE.w, 0, 0, height / STAGE.h, 0, 0);
   c.clearRect(0, 0, STAGE.w, STAGE.h);
@@ -519,4 +592,5 @@ export function drawFrame(c: Ctx, creative: RenderableCreative, time: number, me
     c.fillText("DRAFT PREVIEW, NOT FOR BROADCAST", 38, 40);
   }
 }
-export const canDownloadDraft = () => typeof MediaRecorder !== "undefined" && "captureStream" in HTMLCanvasElement.prototype;
+export const canDownloadDraft = () =>
+  typeof MediaRecorder !== "undefined" && "captureStream" in HTMLCanvasElement.prototype;

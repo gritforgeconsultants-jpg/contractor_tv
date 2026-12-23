@@ -19,27 +19,29 @@ export function useAutosave<T>(save: (value: T) => Promise<unknown>, delay = 700
 
   const flush = useCallback(async (): Promise<void> => {
     clearTimeout(timer.current);
-    if (running.current) {
+    for (;;) {
+      if (running.current) {
+        await running.current;
+        continue;
+      }
+      const next = pending.current;
+      if (!next) return;
+      pending.current = null;
+      setState("saving");
+      let failed: unknown;
+      running.current = saveRef.current(next.value).then(
+        () => setState("saved"),
+        (e: unknown) => {
+          failed = e;
+          // Keep the value so the next change or flush tries again.
+          pending.current ??= next;
+          setState("error");
+        },
+      );
       await running.current;
-      return pending.current ? flush() : undefined;
+      running.current = null;
+      if (failed) throw failed;
     }
-    const next = pending.current;
-    if (!next) return;
-    pending.current = null;
-    setState("saving");
-    let failed: unknown;
-    running.current = saveRef.current(next.value).then(
-      () => setState("saved"),
-      (e: unknown) => {
-        failed = e;
-        pending.current ??= next;
-        setState("error");
-      },
-    );
-    await running.current;
-    running.current = null;
-    if (failed) throw failed;
-    if (pending.current) return flush();
   }, []);
 
   const schedule = useCallback(

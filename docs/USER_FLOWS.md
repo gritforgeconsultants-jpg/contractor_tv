@@ -3,9 +3,11 @@
 Flows marked ✓ are covered by Playwright in `apps/web/e2e`.
 
 ## Sign up and onboard ✓
+
 `/signup` → `/onboarding` (business, brand, services, area, budget and goals) → `/dashboard`. Answers autosave. Leaving and returning resumes at the same step. An account that has not finished is sent back to onboarding.
 
 ## Launch a campaign ✓
+
 `/campaigns` → **New campaign** → seven steps → **Submit for review**.
 
 ```mermaid
@@ -28,13 +30,17 @@ stateDiagram-v2
 Only a provider confirmation moves a campaign to `live`. The drafts list lets a customer resume.
 
 ## Make a commercial ✓
+
 `/studio` → AI, template or upload → `/studio/[id]` editor → **Request render** → watch → **Approve** or **Request changes** → platform review → selectable in campaigns. An approved commercial is locked, so what aired is what was approved. **Edit a copy** starts a new draft.
 
 ## StormWatch ✓
+
 `/stormwatch` → create a trigger → matching event → **awaiting approval** → approve → campaign goes through normal provider confirmation. Automatic activation is an opt-in with consent. **Pause all** stops activations immediately.
 
 ## Work a lead ✓
+
 `/leads` → open → set status, value, appointment, reminder and notes → mark won with revenue → dashboard revenue. Export CSV of the current filter.
 
 ## Admin review ✓
+
 `/admin` → campaign approvals → approve, return with a note, or reject. Every action is written to the audit log.

@@ -12,7 +12,8 @@ interface AsyncProps<T> {
 /** One place for loading and error states, so no screen can forget them. Stale data stays visible on a failed refetch. */
 export function Async<T>({ query, children, skeleton }: AsyncProps<T>) {
   if (query.data !== undefined) return <>{children(query.data)}</>;
-  if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
+  if (query.isError)
+    return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   return (
     <div role="status" aria-label="Loading">
       {skeleton ?? (

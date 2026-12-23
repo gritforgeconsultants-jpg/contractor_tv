@@ -19,7 +19,14 @@ interface TimelineProps {
 function Thumb({ creative, index, assets }: { creative: Creative; index: number; assets: Asset[] }) {
   const scene = creative.scenes[index]!;
   const single = useMemo(() => ({ ...creative, scenes: [scene] }), [creative, scene]);
-  return <CommercialFrame creative={single} assets={assets} time={Math.min(1.2, scene.durationSec / 2)} className="rounded-md" />;
+  return (
+    <CommercialFrame
+      creative={single}
+      assets={assets}
+      time={Math.min(1.2, scene.durationSec / 2)}
+      className="rounded-md"
+    />
+  );
 }
 
 /** Block widths follow scene length. Reorder by dragging, or with the arrow buttons. */
@@ -34,12 +41,32 @@ export function Timeline({ creative, assets, selected, time, onSelect, onChange 
     <section aria-label="Timeline">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <h2 className="mr-auto text-[0.9375rem] font-semibold">
-          Timeline <span className={cn("ml-1 font-sans text-[0.8125rem] font-medium", off ? "text-critical" : "text-ink-3")}>{total} of {creative.durationSec} seconds</span>
+          Timeline{" "}
+          <span
+            className={cn(
+              "ml-1 font-sans text-[0.8125rem] font-medium",
+              off ? "text-critical" : "text-ink-3",
+            )}
+          >
+            {total} of {creative.durationSec} seconds
+          </span>
         </h2>
-        <Button variant="secondary" size="sm" aria-label="Move scene earlier" disabled={selected === 0} onClick={() => move(selected, selected - 1)}>
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-label="Move scene earlier"
+          disabled={selected === 0}
+          onClick={() => move(selected, selected - 1)}
+        >
           <ChevronLeft /> Earlier
         </Button>
-        <Button variant="secondary" size="sm" aria-label="Move scene later" disabled={selected >= scenes.length - 1} onClick={() => move(selected, selected + 1)}>
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-label="Move scene later"
+          disabled={selected >= scenes.length - 1}
+          onClick={() => move(selected, selected + 1)}
+        >
           Later <ChevronRight />
         </Button>
         <Button
@@ -62,7 +89,11 @@ export function Timeline({ creative, assets, selected, time, onSelect, onChange 
               <li
                 key={s.id}
                 style={{ flexGrow: s.durationSec, flexBasis: 0 }}
-                className={cn("min-w-20", over === i && drag !== null && drag !== i && "outline-2 outline-offset-1 outline-brand", drag === i && "opacity-40")}
+                className={cn(
+                  "min-w-20",
+                  over === i && drag !== null && drag !== i && "outline-2 outline-offset-1 outline-brand",
+                  drag === i && "opacity-40",
+                )}
                 draggable
                 onDragStart={(e) => {
                   e.dataTransfer.effectAllowed = "move";
@@ -79,7 +110,15 @@ export function Timeline({ creative, assets, selected, time, onSelect, onChange 
                   setOver(null);
                 }}
               >
-                <button type="button" aria-pressed={i === selected} onClick={() => onSelect(i)} className={cn("block w-full rounded-lg border border-line bg-surface p-1.5 text-left", i === selected && "border-brand bg-brand-soft ring-1 ring-brand")}>
+                <button
+                  type="button"
+                  aria-pressed={i === selected}
+                  onClick={() => onSelect(i)}
+                  className={cn(
+                    "block w-full rounded-lg border border-line bg-surface p-1.5 text-left",
+                    i === selected && "border-brand bg-brand-soft ring-1 ring-brand",
+                  )}
+                >
                   <span className="block h-14 overflow-hidden rounded-md bg-navy-900 [&_canvas]:h-full [&_canvas]:object-cover">
                     <Thumb creative={creative} index={i} assets={assets} />
                   </span>
@@ -93,7 +132,13 @@ export function Timeline({ creative, assets, selected, time, onSelect, onChange 
               </li>
             ))}
           </ol>
-          {total > 0 && <span className="pointer-events-none absolute inset-y-0 w-0.5 bg-critical" style={{ left: `${(time / total) * 100}%` }} aria-hidden="true" />}
+          {total > 0 && (
+            <span
+              className="pointer-events-none absolute inset-y-0 w-0.5 bg-critical"
+              style={{ left: `${(time / total) * 100}%` }}
+              aria-hidden="true"
+            />
+          )}
         </div>
       </div>
     </section>

@@ -20,7 +20,13 @@ export const WebUrl = z
   .string()
   .trim()
   .transform((v) => (v && !/^[a-z][a-z0-9+.-]*:/i.test(v) ? `https://${v}` : v))
-  .pipe(z.url({ protocol: /^https?$/, hostname: z.regexes.domain, error: "Enter a web address, like example.com" }));
+  .pipe(
+    z.url({
+      protocol: /^https?$/,
+      hostname: z.regexes.domain,
+      error: "Enter a web address, like example.com",
+    }),
+  );
 
 export const Ok = z.object({ ok: z.literal(true) });
 export const ById = z.object({ id: Id });

@@ -22,28 +22,28 @@ flowchart LR
 
 ## Folders in `apps/web/src`
 
-| Folder | Holds |
-|---|---|
-| `app/(marketing)` | Public site. Server components, statically rendered |
-| `app/(auth)` | Login, signup, password reset |
-| `app/(app)` | Contractor application behind the session guard |
-| `app/admin` | Internal portal behind the `platform_admin` guard |
-| `features/<name>` | Screens and logic for one feature |
-| `components` | Shared composites: map, charts, shells |
-| `services` | `ApiClient` adapters. Mock data lives here and nowhere else |
-| `lib` | Pure helpers: formatting, CSV, labels |
+| Folder            | Holds                                                       |
+| ----------------- | ----------------------------------------------------------- |
+| `app/(marketing)` | Public site. Server components, statically rendered         |
+| `app/(auth)`      | Login, signup, password reset                               |
+| `app/(app)`       | Contractor application behind the session guard             |
+| `app/admin`       | Internal portal behind the `platform_admin` guard           |
+| `features/<name>` | Screens and logic for one feature                           |
+| `components`      | Shared composites: map, charts, shells                      |
+| `services`        | `ApiClient` adapters. Mock data lives here and nowhere else |
+| `lib`             | Pure helpers: formatting, CSV, labels                       |
 
 ## Decisions
 
-| Decision | Reason |
-|---|---|
-| Business rules stay on the server | Prices, forecasts, eligibility and status changes come from endpoints. The client shows them. Mock versions exist only so the screens work |
-| Session in HttpOnly cookies, not the Supabase browser client | An XSS bug cannot steal a token it cannot read |
-| Client guards are convenience only | `SessionGate` redirects for good UX. Authorization belongs to the backend |
-| One canvas renderer for commercials | `features/studio/render.ts` draws previews, thumbnails and the draft export, so what you approve is what you saw. The broadcast master is still a backend render |
-| Two map renderers, one interface | Mapbox GL when `NEXT_PUBLIC_MAPBOX_TOKEN` is set, otherwise an SVG map with no network calls. It also serves tests and token outages |
-| TypeScript 6.0 and ESLint 9 | typescript-eslint does not yet support TypeScript 7, and eslint-config-next's plugins do not support ESLint 10 |
-| Light theme only | One theme done properly. Tokens are CSS variables, so white label or dark mode can override them |
+| Decision                                                     | Reason                                                                                                                                                           |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Business rules stay on the server                            | Prices, forecasts, eligibility and status changes come from endpoints. The client shows them. Mock versions exist only so the screens work                       |
+| Session in HttpOnly cookies, not the Supabase browser client | An XSS bug cannot steal a token it cannot read                                                                                                                   |
+| Client guards are convenience only                           | `SessionGate` redirects for good UX. Authorization belongs to the backend                                                                                        |
+| One canvas renderer for commercials                          | `features/studio/render.ts` draws previews, thumbnails and the draft export, so what you approve is what you saw. The broadcast master is still a backend render |
+| Two map renderers, one interface                             | Mapbox GL when `NEXT_PUBLIC_MAPBOX_TOKEN` is set, otherwise an SVG map with no network calls. It also serves tests and token outages                             |
+| TypeScript 6.0 and ESLint 9                                  | typescript-eslint does not yet support TypeScript 7, and eslint-config-next's plugins do not support ESLint 10                                                   |
+| Light theme only                                             | One theme done properly. Tokens are CSS variables, so white label or dark mode can override them                                                                 |
 
 ## Agency readiness
 

@@ -3,7 +3,13 @@ import { Meter, ProvenanceBadge, Table } from "@ctv/ui";
 import Link from "next/link";
 import { CampaignStatusBadge } from "@/components/status";
 import { today } from "@/lib/dates";
-import { formatMetricValue, formatMoney, formatMoneyRounded, formatShortDate, type MetricFormat } from "@/lib/format";
+import {
+  formatMetricValue,
+  formatMoney,
+  formatMoneyRounded,
+  formatShortDate,
+  type MetricFormat,
+} from "@/lib/format";
 import { objectiveLabel } from "@/lib/labels";
 
 export function paceState(p: NonNullable<Campaign["pacing"]>): { label: string; tone: "brand" | "caution" } {
@@ -20,7 +26,15 @@ function dateNote(c: Campaign): string {
   return `Started ${formatShortDate(c.startDate)}`;
 }
 
-function Cell({ campaign, k, format }: { campaign: Campaign; k: keyof Campaign["metrics"]; format: MetricFormat }) {
+function Cell({
+  campaign,
+  k,
+  format,
+}: {
+  campaign: Campaign;
+  k: keyof Campaign["metrics"];
+  format: MetricFormat;
+}) {
   const m = campaign.metrics[k];
   if (m.value === null)
     return (
@@ -45,11 +59,21 @@ export function CampaignTable({ campaigns }: { campaigns: Campaign[] }) {
           <th scope="col">Campaign</th>
           <th scope="col">Status</th>
           <th scope="col">This month</th>
-          <th scope="col" className="text-right">Spend</th>
-          <th scope="col" className="text-right">Impressions</th>
-          <th scope="col" className="text-right">Completion</th>
-          <th scope="col" className="text-right">Leads</th>
-          <th scope="col" className="text-right">Cost per lead</th>
+          <th scope="col" className="text-right">
+            Spend
+          </th>
+          <th scope="col" className="text-right">
+            Impressions
+          </th>
+          <th scope="col" className="text-right">
+            Completion
+          </th>
+          <th scope="col" className="text-right">
+            Leads
+          </th>
+          <th scope="col" className="text-right">
+            Cost per lead
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -67,9 +91,16 @@ export function CampaignTable({ campaigns }: { campaigns: Campaign[] }) {
             <td className="w-52">
               {c.pacing ? (
                 <>
-                  <Meter value={c.pacing.spentCents} max={c.pacing.budgetCents} marker={c.pacing.expectedCents} tone={paceState(c.pacing).tone} label={`${c.name}: ${formatMoneyRounded(c.pacing.spentCents)} spent of ${formatMoneyRounded(c.pacing.budgetCents)}`} />
+                  <Meter
+                    value={c.pacing.spentCents}
+                    max={c.pacing.budgetCents}
+                    marker={c.pacing.expectedCents}
+                    tone={paceState(c.pacing).tone}
+                    label={`${c.name}: ${formatMoneyRounded(c.pacing.spentCents)} spent of ${formatMoneyRounded(c.pacing.budgetCents)}`}
+                  />
                   <span className="mt-1.5 block text-xs text-ink-3">
-                    {formatMoneyRounded(c.pacing.spentCents)} of {formatMoneyRounded(c.pacing.budgetCents)} · {paceState(c.pacing).label}
+                    {formatMoneyRounded(c.pacing.spentCents)} of {formatMoneyRounded(c.pacing.budgetCents)} ·{" "}
+                    {paceState(c.pacing).label}
                   </span>
                 </>
               ) : (

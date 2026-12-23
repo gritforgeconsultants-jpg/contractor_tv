@@ -10,7 +10,41 @@ export function csvCell(value: string | number | null): string {
 }
 export function leadsToCsv(leads: Lead[]): string {
   const dollars = (c: number | null) => (c === null ? null : c / 100);
-  const header = ["Received", "Name", "Phone", "Email", "City", "ZIP", "Service", "Came from", "Campaign", "Attribution", "Status", "Estimated value", "Revenue", "Appointment", "Follow up", "Lost reason"];
-  const rows = leads.map((l) => [l.createdAt, l.name, l.phone, l.email, l.city, l.zip, l.service, l.channel, l.campaignName, confidenceLabel[l.attribution.confidence], leadStatus[l.status].label, dollars(l.estimatedValueCents), dollars(l.revenueCents), l.appointmentAt, l.followUpAt, l.lostReason]);
+  const header = [
+    "Received",
+    "Name",
+    "Phone",
+    "Email",
+    "City",
+    "ZIP",
+    "Service",
+    "Came from",
+    "Campaign",
+    "Attribution",
+    "Status",
+    "Estimated value",
+    "Revenue",
+    "Appointment",
+    "Follow up",
+    "Lost reason",
+  ];
+  const rows = leads.map((l) => [
+    l.createdAt,
+    l.name,
+    l.phone,
+    l.email,
+    l.city,
+    l.zip,
+    l.service,
+    l.channel,
+    l.campaignName,
+    confidenceLabel[l.attribution.confidence],
+    leadStatus[l.status].label,
+    dollars(l.estimatedValueCents),
+    dollars(l.revenueCents),
+    l.appointmentAt,
+    l.followUpAt,
+    l.lostReason,
+  ]);
   return [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
 }

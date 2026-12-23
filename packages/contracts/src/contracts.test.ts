@@ -42,7 +42,16 @@ describe("StormWatch triggers", () => {
     enabled: true,
     hazards: ["hail" as const],
     minimumEvidence: "warning" as const,
-    areas: [{ id: "zip:75201", type: "zip" as const, name: "75201", detail: "Dallas", center: [-96.8, 32.8] as [number, number], estimatedHouseholds: 1 }],
+    areas: [
+      {
+        id: "zip:75201",
+        type: "zip" as const,
+        name: "75201",
+        detail: "Dallas",
+        center: [-96.8, 32.8] as [number, number],
+        estimatedHouseholds: 1,
+      },
+    ],
     creativeId: "c1",
     dailyBudgetCents: 10_000,
     eventBudgetCapCents: 50_000,
@@ -54,7 +63,9 @@ describe("StormWatch triggers", () => {
   });
   it("requires explicit consent for automatic activation", () => {
     expect(SaveTriggerInput.safeParse({ ...trigger, activation: "automatic" }).success).toBe(false);
-    expect(SaveTriggerInput.safeParse({ ...trigger, activation: "automatic", consentToAutomatic: true }).success).toBe(true);
+    expect(
+      SaveTriggerInput.safeParse({ ...trigger, activation: "automatic", consentToAutomatic: true }).success,
+    ).toBe(true);
   });
   it("keeps the caps ordered", () => {
     expect(SaveTriggerInput.safeParse({ ...trigger, eventBudgetCapCents: 5_000 }).success).toBe(false);
@@ -64,8 +75,14 @@ describe("StormWatch triggers", () => {
 
 describe("uploads", () => {
   it("rejects SVG logos and oversized files", () => {
-    expect(CreateUploadInput.safeParse({ kind: "logo", name: "a.svg", mimeType: "image/svg+xml", sizeBytes: 10 }).success).toBe(false);
-    expect(CreateUploadInput.safeParse({ kind: "logo", name: "a.png", mimeType: "image/png", sizeBytes: 9e9 }).success).toBe(false);
+    expect(
+      CreateUploadInput.safeParse({ kind: "logo", name: "a.svg", mimeType: "image/svg+xml", sizeBytes: 10 })
+        .success,
+    ).toBe(false);
+    expect(
+      CreateUploadInput.safeParse({ kind: "logo", name: "a.png", mimeType: "image/png", sizeBytes: 9e9 })
+        .success,
+    ).toBe(false);
   });
 });
 
@@ -73,8 +90,12 @@ describe("isConfirmedLive", () => {
   it("needs a delivering confirmation, not just a status", () => {
     const confirmation = { providerId: "p", externalCampaignId: "x", confirmedAt: "2027-01-01T00:00:00Z" };
     expect(isConfirmedLive({ status: "live", providerConfirmation: null })).toBe(false);
-    expect(isConfirmedLive({ status: "live", providerConfirmation: { ...confirmation, status: "received" } })).toBe(false);
-    expect(isConfirmedLive({ status: "live", providerConfirmation: { ...confirmation, status: "delivering" } })).toBe(true);
+    expect(
+      isConfirmedLive({ status: "live", providerConfirmation: { ...confirmation, status: "received" } }),
+    ).toBe(false);
+    expect(
+      isConfirmedLive({ status: "live", providerConfirmation: { ...confirmation, status: "delivering" } }),
+    ).toBe(true);
   });
 });
 

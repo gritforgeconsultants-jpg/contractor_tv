@@ -18,7 +18,13 @@ export const buttonVariants = cva(
         onNavy: "border border-white/25 text-white hover:bg-white/10",
         link: "h-auto! px-0! text-brand underline-offset-4 hover:underline",
       },
-      size: { sm: "h-8 px-3 text-[0.8125rem]", md: "h-10 px-4", lg: "h-12 px-6 text-base", icon: "size-9", iconSm: "size-7" },
+      size: {
+        sm: "h-8 px-3 text-[0.8125rem]",
+        md: "h-10 px-4",
+        lg: "h-12 px-6 text-base",
+        icon: "size-9",
+        iconSm: "size-7",
+      },
     },
     defaultVariants: { variant: "primary", size: "md" },
   },
@@ -30,7 +36,17 @@ export interface ButtonProps extends ComponentProps<"button">, VariantProps<type
   loading?: boolean;
 }
 
-export function Button({ className, variant, size, asChild, loading, disabled, children, type, ...props }: ButtonProps) {
+export function Button({
+  className,
+  variant,
+  size,
+  asChild,
+  loading,
+  disabled,
+  children,
+  type,
+  ...props
+}: ButtonProps) {
   const classes = cn(buttonVariants({ variant, size }), className);
   if (asChild)
     return (
@@ -39,7 +55,13 @@ export function Button({ className, variant, size, asChild, loading, disabled, c
       </Slot.Root>
     );
   return (
-    <button type={type ?? "button"} className={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
+    <button
+      type={type ?? "button"}
+      className={classes}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...props}
+    >
       {loading && <LoaderCircle className="animate-spin" aria-hidden="true" />}
       {children}
     </button>

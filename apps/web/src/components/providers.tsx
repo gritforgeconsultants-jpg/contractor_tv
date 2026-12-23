@@ -22,7 +22,12 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
-      <Toaster position="bottom-right" richColors closeButton toastOptions={{ style: { fontFamily: "var(--font-sans)" } }} />
+      <Toaster
+        position="bottom-right"
+        richColors
+        closeButton
+        toastOptions={{ style: { fontFamily: "var(--font-sans)" } }}
+      />
     </QueryClientProvider>
   );
 }

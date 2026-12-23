@@ -14,7 +14,11 @@ export function MapView({ className, ...props }: MapViewProps) {
   const [failed, setFailed] = useState(false);
   return (
     <div className={cn("relative overflow-hidden bg-[#eef2f8]", className)}>
-      {token && !failed ? <MapboxMap {...props} token={token} onError={() => setFailed(true)} /> : <SvgMap {...props} />}
+      {token && !failed ? (
+        <MapboxMap {...props} token={token} onError={() => setFailed(true)} />
+      ) : (
+        <SvgMap {...props} />
+      )}
     </div>
   );
 }

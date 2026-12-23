@@ -28,4 +28,7 @@ export interface MapViewProps {
 export const mapColors = { include: "#6f9bff", exclude: "#d9695f", idle: "#ffffff" };
 /** Light to dark: more of the measure. */
 export const ramp = ["#e3ebff", "#b9cdff", "#86a9ff", "#4c7dff", "#1f4fd8", "#163a9e"];
-export const rampColor = (value: number, max: number) => (max <= 0 || value <= 0 ? ramp[0]! : ramp[Math.min(ramp.length - 1, 1 + Math.floor((value / max) * (ramp.length - 1.001)))]!);
+export const rampColor = (value: number, max: number) =>
+  max <= 0 || value <= 0
+    ? ramp[0]!
+    : ramp[Math.min(ramp.length - 1, 1 + Math.floor((value / max) * (ramp.length - 1.001)))]!;

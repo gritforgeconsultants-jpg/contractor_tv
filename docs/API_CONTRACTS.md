@@ -1772,7 +1772,7 @@ Create from AI, a template or an uploaded video. Client: `api.creatives.create`.
 
 ### `PUT /creatives/:id`
 
-Save edits. Returns an approved commercial to draft. Client: `api.creatives.save`. Access: `member`.
+Save edits. `conflict` when queued, rendering or approved: approved commercials are locked, so duplicate instead. Client: `api.creatives.save`. Access: `member`.
 
 <details><summary>Input and output</summary>
 

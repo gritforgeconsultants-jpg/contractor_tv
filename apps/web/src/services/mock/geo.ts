@@ -7,9 +7,30 @@ const { zips, counties, cities } = geoShapes;
 const countyName = new Map(counties.features.map((c) => [c.properties.id, c.properties.name]));
 
 export const locations: GeoLocation[] = [
-  ...cities.map((c) => ({ id: c.id, type: "city" as const, name: c.name, detail: "Texas", center: c.center, estimatedHouseholds: c.households })),
-  ...counties.features.map(({ properties: c }) => ({ id: c.id, type: "county" as const, name: c.name, detail: "Texas", center: c.center, estimatedHouseholds: c.households })),
-  ...zips.features.map(({ properties: z }) => ({ id: z.id, type: "zip" as const, name: z.name, detail: `${z.city}, ${countyName.get(z.county)}`, center: z.center, estimatedHouseholds: z.households })),
+  ...cities.map((c) => ({
+    id: c.id,
+    type: "city" as const,
+    name: c.name,
+    detail: "Texas",
+    center: c.center,
+    estimatedHouseholds: c.households,
+  })),
+  ...counties.features.map(({ properties: c }) => ({
+    id: c.id,
+    type: "county" as const,
+    name: c.name,
+    detail: "Texas",
+    center: c.center,
+    estimatedHouseholds: c.households,
+  })),
+  ...zips.features.map(({ properties: z }) => ({
+    id: z.id,
+    type: "zip" as const,
+    name: z.name,
+    detail: `${z.city}, ${countyName.get(z.county)}`,
+    center: z.center,
+    estimatedHouseholds: z.households,
+  })),
 ];
 const byId = new Map(locations.map((l) => [l.id, l]));
 
@@ -24,7 +45,15 @@ export function searchLocations(query: string, type?: GeoLocation["type"]): GeoL
   if (!q) return [];
   const score = (l: GeoLocation) => {
     const name = l.name.toLowerCase();
-    return name === q ? 0 : name.startsWith(q) ? 1 : l.detail.toLowerCase().startsWith(q) ? 2 : name.includes(q) ? 3 : 9;
+    return name === q
+      ? 0
+      : name.startsWith(q)
+        ? 1
+        : l.detail.toLowerCase().startsWith(q)
+          ? 2
+          : name.includes(q)
+            ? 3
+            : 9;
   };
   return locations
     .filter((l) => (!type || l.type === type) && score(l) < 9)
@@ -41,7 +70,9 @@ export function summarize(include: TargetArea[], exclude: TargetArea[]): AreaSum
   const warnings: string[] = [];
   if (include.length && !kept.length)
     warnings.push(
-      covered.length ? "Your exclusions remove every area you selected." : "The demo map has no household data for this area. Try Dallas, Tarrant, Collin or Denton County.",
+      covered.length
+        ? "Your exclusions remove every area you selected."
+        : "The demo map has no household data for this area. Try Dallas, Tarrant, Collin or Denton County.",
     );
   else if (include.length && estimatedHouseholds < 20_000)
     warnings.push("This is a small area. TV budgets work harder with at least 20,000 households.");

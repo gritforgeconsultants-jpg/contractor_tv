@@ -2,7 +2,12 @@ import { ApiError, api as registry, type ApiClient, type Endpoint } from "@ctv/c
 import { z } from "zod";
 
 /** Moves one validated call. Adapters implement only this. */
-export type Transport = (call: { group: string; name: string; endpoint: Endpoint; input: unknown }) => Promise<unknown>;
+export type Transport = (call: {
+  group: string;
+  name: string;
+  endpoint: Endpoint;
+  input: unknown;
+}) => Promise<unknown>;
 
 function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
@@ -20,13 +25,20 @@ export function createClient(getTransport: () => Promise<Transport>): ApiClient 
         const input = endpoint.input.safeParse(raw);
         if (!input.success) {
           const fields = fieldErrors(input.error);
-          throw new ApiError("validation_failed", Object.values(fields)[0] ?? "Check the highlighted fields.", fields);
+          throw new ApiError(
+            "validation_failed",
+            Object.values(fields)[0] ?? "Check the highlighted fields.",
+            fields,
+          );
         }
         const transport = await getTransport();
         const result = await transport({ group, name, endpoint, input: input.data });
         const output = endpoint.output.safeParse(result);
         if (!output.success) {
-          console.error(`[contract] ${group}.${name} returned an unexpected shape`, z.prettifyError(output.error));
+          console.error(
+            `[contract] ${group}.${name} returned an unexpected shape`,
+            z.prettifyError(output.error),
+          );
           throw new ApiError("internal", "We received data we did not expect. Please try again.");
         }
         return output.data;

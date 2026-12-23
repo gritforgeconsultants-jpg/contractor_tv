@@ -8,14 +8,14 @@ The mark is a television with a gable roof in place of the antenna: the home and
 
 ## Color
 
-| Token | Value | Use |
-|---|---|---|
-| `navy-950` / `navy-900` | `#0A1730` / `#0F2142` | Primary navigation, marketing hero and footer |
-| `brand` | `#1F5EFF` | Primary actions, links, focus, selection |
-| `positive` | `#047857` text, `#059669` marks | Good performance only. Never decoration |
-| `caution` / `critical` | `#92500A` / `#B42318` | Always with an icon and words |
-| `ink`, `ink-2`, `ink-3` | `#101828`, `#475467`, `#5D6B82` | Text. All meet 4.5:1 on white and on `canvas` |
-| `canvas` / `surface` / `line` | `#F5F7FA` / `#FFFFFF` / `#E2E7EF` | Page, panels, borders |
+| Token                         | Value                             | Use                                           |
+| ----------------------------- | --------------------------------- | --------------------------------------------- |
+| `navy-950` / `navy-900`       | `#0A1730` / `#0F2142`             | Primary navigation, marketing hero and footer |
+| `brand`                       | `#1F5EFF`                         | Primary actions, links, focus, selection      |
+| `positive`                    | `#047857` text, `#059669` marks   | Good performance only. Never decoration       |
+| `caution` / `critical`        | `#92500A` / `#B42318`             | Always with an icon and words                 |
+| `ink`, `ink-2`, `ink-3`       | `#101828`, `#475467`, `#5D6B82`   | Text. All meet 4.5:1 on white and on `canvas` |
+| `canvas` / `surface` / `line` | `#F5F7FA` / `#FFFFFF` / `#E2E7EF` | Page, panels, borders                         |
 
 Chart series, in fixed order: `#1F5EFF`, `#059669`, `#C2570C`, `#8B5CF6`. Checked for color-vision separation and 3:1 contrast on white. Maps use one blue ramp from light to dark.
 
@@ -27,12 +27,12 @@ Archivo (width axis at 112%) for headings, Hanken Grotesk for everything else. N
 
 `<ProvenanceBadge>` is the signature component. It uses shape and words, not only color:
 
-| Kind | Mark | Meaning |
-|---|---|---|
-| Actual | solid dot | Counted by a system of record |
-| Estimated | hollow dot | Forecast or provider estimate |
-| Modeled | half dot | Calculated by us from partial signals |
-| Unavailable | dash | We do not have it, and the tooltip says why |
+| Kind        | Mark       | Meaning                                     |
+| ----------- | ---------- | ------------------------------------------- |
+| Actual      | solid dot  | Counted by a system of record               |
+| Estimated   | hollow dot | Forecast or provider estimate               |
+| Modeled     | half dot   | Calculated by us from partial signals       |
+| Unavailable | dash       | We do not have it, and the tooltip says why |
 
 ## Interaction and accessibility
 

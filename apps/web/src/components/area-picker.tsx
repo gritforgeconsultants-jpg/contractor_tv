@@ -5,16 +5,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Ban, Bookmark, MapPin, Plus, Search, Trash2, X } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { formatCompact } from "@/lib/format";
-import { areaLabel, geoShapes, zipsIn } from "@/lib/geo";
+import { areaLabel, geoShapes } from "@/lib/geo";
 import { api } from "@/services";
 import { useAction, useAreaSummary, useTerritories } from "@/services/queries";
+import { areaCircles, areaRegions, type Areas } from "./area-map";
 import { MapView } from "./map";
-import { mapColors, type MapRegion } from "./map/types";
 
-export interface Areas {
-  include: TargetArea[];
-  exclude: TargetArea[];
-}
 interface AreaPickerProps extends Areas {
   onChange: (areas: Areas) => void;
   /** Omit when no ad provider is involved, as in onboarding. */
@@ -36,27 +32,16 @@ export function toggleArea(list: TargetArea[], area: TargetArea): TargetArea[] {
   return list.some((a) => a.id === area.id) ? list.filter((a) => a.id !== area.id) : [...list, area];
 }
 
-export function areaRegions({ include, exclude }: Areas): MapRegion[] {
-  const added = zipsIn(include);
-  const removed = zipsIn(exclude);
-  return geoShapes.zips.features.map((z) => {
-    const p = z.properties;
-    const state = removed.has(p.id) ? "excluded" : added.has(p.id) ? "included" : null;
-    return { id: p.id, name: `${p.name} ${p.city}`, geometry: z.geometry, fill: state === "excluded" ? mapColors.exclude : state ? mapColors.include : mapColors.idle, detail: state ?? undefined };
-  });
-}
-export function areaCircles({ include, exclude }: Areas) {
-  const draw = (list: TargetArea[], color: string) => list.flatMap((a) => (a.type === "radius" ? [{ id: a.id, center: a.center, radiusMiles: a.radiusMiles, color }] : []));
-  return [...draw(include, "#1f5eff"), ...draw(exclude, "#b42318")];
-}
-
-export function AreaMap({ include, exclude, className }: Areas & { className?: string }) {
-  const regions = useMemo(() => areaRegions({ include, exclude }), [include, exclude]);
-  const circles = useMemo(() => areaCircles({ include, exclude }), [include, exclude]);
-  return <MapView className={className} regions={regions} circles={circles} label={`Map of targeted areas: ${include.map(areaLabel).join(", ") || "none"}.${exclude.length ? ` Excluded: ${exclude.map(areaLabel).join(", ")}.` : ""}`} />;
-}
-
-export function AreaPicker({ include, exclude, onChange, capabilities, providerName, allowExclusions = true, allowTerritories = true, error }: AreaPickerProps) {
+export function AreaPicker({
+  include,
+  exclude,
+  onChange,
+  capabilities,
+  providerName,
+  allowExclusions = true,
+  allowTerritories = true,
+  error,
+}: AreaPickerProps) {
   const supported = capabilities?.targeting ?? everything;
   const [picked, setMethod] = useState<TargetingMethod>("zip");
   const method = supported.includes(picked) ? picked : supported[0]!;
@@ -84,10 +69,13 @@ export function AreaPicker({ include, exclude, onChange, capabilities, providerN
       setTerritoryName("");
     },
   });
-  const remove = useAction((client, id: string) => client.geo.deleteTerritory({ id }), { success: "Territory deleted." });
+  const remove = useAction((client, id: string) => client.geo.deleteTerritory({ id }), {
+    success: "Territory deleted.",
+  });
 
   function toggle(area: TargetArea) {
-    if (mode === "include") onChange({ include: toggleArea(include, area), exclude: exclude.filter((a) => a.id !== area.id) });
+    if (mode === "include")
+      onChange({ include: toggleArea(include, area), exclude: exclude.filter((a) => a.id !== area.id) });
     else onChange({ include, exclude: toggleArea(exclude, area) });
   }
   function choose(l: GeoLocation) {
@@ -96,35 +84,84 @@ export function AreaPicker({ include, exclude, onChange, capabilities, providerN
     setQuery("");
   }
   function addRadius(center: GeoLocation["center"], name: string) {
-    toggle({ id: `radius:${center.join(",")}`, type: "radius", center, name, detail: "Texas", radiusMiles: Math.min(radius, maxRadius), estimatedHouseholds: 0 });
+    toggle({
+      id: `radius:${center.join(",")}`,
+      type: "radius",
+      center,
+      name,
+      detail: "Texas",
+      radiusMiles: Math.min(radius, maxRadius),
+      estimatedHouseholds: 0,
+    });
   }
   function clickZip(id: string) {
     const zip = geoShapes.zips.features.find((z) => z.properties.id === id)?.properties;
     if (!zip) return;
-    if (method === "zip") return toggle({ id, type: "zip", name: zip.name, detail: zip.city, center: zip.center, estimatedHouseholds: zip.households });
+    if (method === "zip")
+      return toggle({
+        id,
+        type: "zip",
+        name: zip.name,
+        detail: zip.city,
+        center: zip.center,
+        estimatedHouseholds: zip.households,
+      });
     if (method === "county") {
       const c = geoShapes.counties.features.find((x) => x.properties.id === zip.county)!.properties;
-      return toggle({ id: c.id, type: "county", name: c.name, detail: "Texas", center: c.center, estimatedHouseholds: c.households });
+      return toggle({
+        id: c.id,
+        type: "county",
+        name: c.name,
+        detail: "Texas",
+        center: c.center,
+        estimatedHouseholds: c.households,
+      });
     }
     const city = geoShapes.cities.find((x) => x.zips.includes(id));
-    if (city) toggle({ id: city.id, type: "city", name: city.name, detail: "Texas", center: city.center, estimatedHouseholds: city.households });
+    if (city)
+      toggle({
+        id: city.id,
+        type: "city",
+        name: city.name,
+        detail: "Texas",
+        center: city.center,
+        estimatedHouseholds: city.households,
+      });
   }
 
   const regions = useMemo(() => areaRegions({ include, exclude }), [include, exclude]);
   const circles = useMemo(() => areaCircles({ include, exclude }), [include, exclude]);
-  const territory = territories.data?.find((t) => JSON.stringify(t.include.map((a) => a.id)) === JSON.stringify(include.map((a) => a.id)) && t.exclude.length === exclude.length);
+  const territory = territories.data?.find(
+    (t) =>
+      JSON.stringify(t.include.map((a) => a.id)) === JSON.stringify(include.map((a) => a.id)) &&
+      t.exclude.length === exclude.length,
+  );
   const usable = (list: TargetArea[]) => list.filter((a) => supported.includes(a.type));
 
   const list = (areas: TargetArea[], kind: "include" | "exclude") => (
     <ul className="space-y-1">
       {areas.map((a) => (
         <li key={a.id} className="flex items-center gap-2 rounded-lg bg-canvas py-1 pr-1 pl-2.5 text-sm">
-          {kind === "include" ? <MapPin className="size-3.5 shrink-0 text-brand" aria-hidden="true" /> : <Ban className="size-3.5 shrink-0 text-critical" aria-hidden="true" />}
+          {kind === "include" ? (
+            <MapPin className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
+          ) : (
+            <Ban className="size-3.5 shrink-0 text-critical" aria-hidden="true" />
+          )}
           <span className="min-w-0 flex-1 truncate">
             {areaLabel(a)}
             {!supported.includes(a.type) && <span className="text-critical"> (not supported)</span>}
           </span>
-          <Button variant="ghost" size="iconSm" aria-label={`Remove ${areaLabel(a)}`} onClick={() => onChange({ include: kind === "include" ? include.filter((x) => x.id !== a.id) : include, exclude: kind === "exclude" ? exclude.filter((x) => x.id !== a.id) : exclude })}>
+          <Button
+            variant="ghost"
+            size="iconSm"
+            aria-label={`Remove ${areaLabel(a)}`}
+            onClick={() =>
+              onChange({
+                include: kind === "include" ? include.filter((x) => x.id !== a.id) : include,
+                exclude: kind === "exclude" ? exclude.filter((x) => x.id !== a.id) : exclude,
+              })
+            }
+          >
             <X />
           </Button>
         </li>
@@ -133,9 +170,16 @@ export function AreaPicker({ include, exclude, onChange, capabilities, providerN
   );
 
   return (
-    <div className={cn("overflow-hidden rounded-xl border bg-surface shadow-panel", error && "border-critical")}>
+    <div
+      className={cn("overflow-hidden rounded-xl border bg-surface shadow-panel", error && "border-critical")}
+    >
       <div className="flex flex-wrap items-center gap-3 border-b border-line p-3">
-        <Segmented label="Select by" value={method} onChange={setMethod} options={methods.filter((m) => supported.includes(m.value))} />
+        <Segmented
+          label="Select by"
+          value={method}
+          onChange={setMethod}
+          options={methods.filter((m) => supported.includes(m.value))}
+        />
         {canExclude && (
           <Segmented
             label="Add or exclude"
@@ -166,7 +210,12 @@ export function AreaPicker({ include, exclude, onChange, capabilities, providerN
               ))}
             </Select>
             {territory && (
-              <Button variant="ghost" size="icon" aria-label={`Delete territory ${territory.name}`} onClick={() => remove.mutate(territory.id)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Delete territory ${territory.name}`}
+                onClick={() => remove.mutate(territory.id)}
+              >
                 <Trash2 />
               </Button>
             )}
@@ -175,32 +224,66 @@ export function AreaPicker({ include, exclude, onChange, capabilities, providerN
       </div>
       {providerName && supported.length < everything.length && (
         <p className="border-b border-line bg-canvas px-4 py-2 text-[0.8125rem] text-ink-2">
-          {providerName} does not support {methods.filter((m) => !supported.includes(m.value)).map((m) => (m.value === "zip" ? "ZIP" : m.value)).join(" or ")} targeting{canExclude ? "" : ", or exclusions"}.
+          {providerName} does not support{" "}
+          {methods
+            .filter((m) => !supported.includes(m.value))
+            .map((m) => (m.value === "zip" ? "ZIP" : m.value))
+            .join(" or ")}{" "}
+          targeting{canExclude ? "" : ", or exclusions"}.
         </p>
       )}
       <div className="grid lg:grid-cols-[19rem_minmax(0,1fr)]">
         <div className="flex flex-col gap-4 border-b border-line p-4 lg:max-h-[30rem] lg:overflow-y-auto lg:border-r lg:border-b-0">
           <div>
-            <Field label={method === "radius" ? "Center the circle on" : `Find a ${method === "zip" ? "ZIP code" : method}`}>
+            <Field
+              label={
+                method === "radius"
+                  ? "Center the circle on"
+                  : `Find a ${method === "zip" ? "ZIP code" : method}`
+              }
+            >
               <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-                <Input type="search" autoComplete="off" className="pl-9" placeholder={method === "zip" ? "75074 or Plano" : method === "county" ? "Collin" : "Plano"} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    if (results.data?.[0]) choose(results.data[0]);
-                  }
-                }} />
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3"
+                  aria-hidden="true"
+                />
+                <Input
+                  type="search"
+                  autoComplete="off"
+                  className="pl-9"
+                  placeholder={method === "zip" ? "75074 or Plano" : method === "county" ? "Collin" : "Plano"}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      if (results.data?.[0]) choose(results.data[0]);
+                    }
+                  }}
+                />
               </div>
             </Field>
             <div aria-live="polite">
               {search.length > 1 && results.data && (
-                <ul className="mt-1.5 overflow-hidden rounded-lg border border-line" aria-label="Search results">
-                  {results.data.length === 0 && <li className="px-3 py-2.5 text-sm text-ink-3">No matches in the demo market. Try Dallas, 75201 or Denton.</li>}
+                <ul
+                  className="mt-1.5 overflow-hidden rounded-lg border border-line"
+                  aria-label="Search results"
+                >
+                  {results.data.length === 0 && (
+                    <li className="px-3 py-2.5 text-sm text-ink-3">
+                      No matches in the demo market. Try Dallas, 75201 or Denton.
+                    </li>
+                  )}
                   {results.data.map((l) => (
                     <li key={l.id} className="border-t border-line first:border-t-0">
-                      <button type="button" className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-sm hover:bg-subtle" onClick={() => choose(l)}>
+                      <button
+                        type="button"
+                        className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-sm hover:bg-subtle"
+                        onClick={() => choose(l)}
+                      >
                         <span className="min-w-0 flex-1 truncate">
-                          <span className="font-semibold">{l.name}</span> <span className="text-ink-3">{l.detail}</span>
+                          <span className="font-semibold">{l.name}</span>{" "}
+                          <span className="text-ink-3">{l.detail}</span>
                         </span>
                         <Plus className="size-4 text-ink-3" aria-hidden="true" />
                       </button>
@@ -216,7 +299,13 @@ export function AreaPicker({ include, exclude, onChange, capabilities, providerN
                 <span className="font-semibold">Distance</span>
                 <span className="tabular-nums">{Math.min(radius, maxRadius)} miles</span>
               </div>
-              <Slider label="Distance in miles" min={1} max={maxRadius} value={[Math.min(radius, maxRadius)]} onValueChange={([v]) => setRadius(v!)} />
+              <Slider
+                label="Distance in miles"
+                min={1}
+                max={maxRadius}
+                value={[Math.min(radius, maxRadius)]}
+                onValueChange={([v]) => setRadius(v!)}
+              />
               <p className="text-[0.8125rem] text-ink-3">Search for a center, or click the map.</p>
             </div>
           )}
@@ -229,7 +318,11 @@ export function AreaPicker({ include, exclude, onChange, capabilities, providerN
                 </Button>
               )}
             </div>
-            {include.length ? list(include, "include") : <p className="text-sm text-ink-3">Nothing yet. Search, or click the map.</p>}
+            {include.length ? (
+              list(include, "include")
+            ) : (
+              <p className="text-sm text-ink-3">Nothing yet. Search, or click the map.</p>
+            )}
             {exclude.length > 0 && (
               <div>
                 <h3 className="mb-1.5 text-sm font-semibold">Excluded</h3>
@@ -238,13 +331,23 @@ export function AreaPicker({ include, exclude, onChange, capabilities, providerN
             )}
           </div>
         </div>
-        <MapView className="h-80 lg:h-[30rem]" label={`Service area map. ${include.length} areas selected, ${exclude.length} excluded. Use the search box and list to change them with a keyboard.`} regions={regions} circles={circles} onRegionClick={method === "radius" ? undefined : clickZip} onMapClick={method === "radius" ? (at) => addRadius(at, "map point") : undefined} />
+        <MapView
+          className="h-80 lg:h-[30rem]"
+          label={`Service area map. ${include.length} areas selected, ${exclude.length} excluded. Use the search box and list to change them with a keyboard.`}
+          regions={regions}
+          circles={circles}
+          onRegionClick={method === "radius" ? undefined : clickZip}
+          onMapClick={method === "radius" ? (at) => addRadius(at, "map point") : undefined}
+        />
       </div>
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-line px-4 py-3">
         <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm" aria-live="polite">
           {(
             [
-              ["Households, estimated", summary.data && include.length ? formatCompact(summary.data.estimatedHouseholds) : "0"],
+              [
+                "Households, estimated",
+                summary.data && include.length ? formatCompact(summary.data.estimatedHouseholds) : "0",
+              ],
               ["ZIP codes", summary.data && include.length ? summary.data.zipCount : 0],
               ["Square miles", summary.data && include.length ? formatCompact(summary.data.squareMiles) : 0],
             ] as const
@@ -261,19 +364,34 @@ export function AreaPicker({ include, exclude, onChange, capabilities, providerN
           </Button>
         )}
       </div>
-      {include.length > 0 && summary.data?.warnings.map((w) => (
-        <Notice key={w} tone="caution" className="rounded-none border-x-0 border-b-0">
-          {w}
-        </Notice>
-      ))}
+      {include.length > 0 &&
+        summary.data?.warnings.map((w) => (
+          <Notice key={w} tone="caution" className="rounded-none border-x-0 border-b-0">
+            {w}
+          </Notice>
+        ))}
       {error && (
         <p role="alert" className="border-t border-line px-4 py-2.5 text-sm font-medium text-critical">
           {error}
         </p>
       )}
-      <Dialog open={saveOpen} onOpenChange={setSaveOpen} title="Save territory" description="Reuse these areas in other campaigns and storm triggers." footer={<Button loading={save.isPending} onClick={() => save.mutate(territoryName)}>Save territory</Button>}>
+      <Dialog
+        open={saveOpen}
+        onOpenChange={setSaveOpen}
+        title="Save territory"
+        description="Reuse these areas in other campaigns and storm triggers."
+        footer={
+          <Button loading={save.isPending} onClick={() => save.mutate(territoryName)}>
+            Save territory
+          </Button>
+        }
+      >
         <Field label="Territory name">
-          <Input value={territoryName} onChange={(e) => setTerritoryName(e.target.value)} placeholder="North suburbs" />
+          <Input
+            value={territoryName}
+            onChange={(e) => setTerritoryName(e.target.value)}
+            placeholder="North suburbs"
+          />
         </Field>
       </Dialog>
     </div>

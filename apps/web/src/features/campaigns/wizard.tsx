@@ -13,7 +13,19 @@ import { SaveStatus } from "@/components/save-status";
 import { useAutosave } from "@/lib/use-autosave";
 import { api } from "@/services";
 import { errorMessage, keys, useAction, useQuote } from "@/services/queries";
-import { BudgetDatesStep, CommercialStep, GoalStep, QuotePanel, ReviewStep, STEPS, STEP_SCHEMAS, ServicesOfferStep, WhereStep, WhoStep, type WizardForm } from "./wizard-steps";
+import {
+  BudgetDatesStep,
+  CommercialStep,
+  GoalStep,
+  QuotePanel,
+  ReviewStep,
+  STEPS,
+  STEP_SCHEMAS,
+  ServicesOfferStep,
+  WhereStep,
+  WhoStep,
+  type WizardForm,
+} from "./wizard-steps";
 
 /** Issues for one step, keyed by field. Empty means the step is complete. */
 export function stepErrors(step: number, values: WizardForm): Record<string, string> {
@@ -30,8 +42,32 @@ export function firstIncompleteStep(values: WizardForm): number {
 export function quoteInput(v: WizardForm): QuoteInput | null {
   if (!v.include.length || !v.mediaBudgetCents || !v.startDate || !v.providerId) return null;
   if (v.endDate && v.endDate <= v.startDate) return null;
-  const { providerId, include, exclude, audienceIds, budgetType, mediaBudgetCents, startDate, endDate, dayparts, creativeId, targetFrequency } = v;
-  return { providerId, include, exclude, audienceIds, budgetType, mediaBudgetCents, startDate, endDate, dayparts, creativeId, targetFrequency };
+  const {
+    providerId,
+    include,
+    exclude,
+    audienceIds,
+    budgetType,
+    mediaBudgetCents,
+    startDate,
+    endDate,
+    dayparts,
+    creativeId,
+    targetFrequency,
+  } = v;
+  return {
+    providerId,
+    include,
+    exclude,
+    audienceIds,
+    budgetType,
+    mediaBudgetCents,
+    startDate,
+    endDate,
+    dayparts,
+    creativeId,
+    targetFrequency,
+  };
 }
 
 function Wizard({ draft }: { draft: CampaignDraft }) {
@@ -58,12 +94,23 @@ function Wizard({ draft }: { draft: CampaignDraft }) {
 
   const input = useDeferredValue(useMemo(() => (step >= 5 ? quoteInput(values) : null), [step, values]));
   const quote = useQuote(input);
-  const quotePanel = <QuotePanel quote={input ? quote.data : undefined} loading={quote.isFetching} error={quote.error ? errorMessage(quote.error) : undefined} />;
+  const quotePanel = (
+    <QuotePanel
+      quote={input ? quote.data : undefined}
+      loading={quote.isFetching}
+      error={quote.error ? errorMessage(quote.error) : undefined}
+    />
+  );
 
   const submit = useAction(
     async (client, total: number) => {
       await autosave.flush();
-      return client.campaigns.submit({ draftId: draft.id, acceptTerms: true, confirmCreativeRights: true, acknowledgedTotalCents: total });
+      return client.campaigns.submit({
+        draftId: draft.id,
+        acceptTerms: true,
+        confirmCreativeRights: true,
+        acknowledgedTotalCents: total,
+      });
     },
     {
       toastError: false,
@@ -87,10 +134,13 @@ function Wizard({ draft }: { draft: CampaignDraft }) {
     const errors = stepErrors(step, form.getValues());
     form.clearErrors();
     const entries = Object.entries(errors);
-    entries.forEach(([k, message], i) => form.setError(k as Path<WizardForm>, { type: "step", message }, { shouldFocus: i === 0 }));
+    entries.forEach(([k, message], i) =>
+      form.setError(k as Path<WizardForm>, { type: "step", message }, { shouldFocus: i === 0 }),
+    );
     if (entries.length) return;
     // Keep the normalized address ("example.com" becomes "https://example.com").
-    if (step === 1) form.setValue("landingPage", WebUrl.parse(form.getValues("landingPage")), { shouldDirty: true });
+    if (step === 1)
+      form.setValue("landingPage", WebUrl.parse(form.getValues("landingPage")), { shouldDirty: true });
     go(step + 1);
   }
   function send() {
@@ -112,7 +162,12 @@ function Wizard({ draft }: { draft: CampaignDraft }) {
       />
       <div className="grid items-start gap-6 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
         <div className="lg:sticky lg:top-6">
-          <Stepper steps={[...STEPS]} current={step} reachable={Math.max(step, firstIncompleteStep(values))} onSelect={go} />
+          <Stepper
+            steps={[...STEPS]}
+            current={step}
+            reachable={Math.max(step, firstIncompleteStep(values))}
+            onSelect={go}
+          />
         </div>
         <form
           noValidate
@@ -131,9 +186,30 @@ function Wizard({ draft }: { draft: CampaignDraft }) {
           {step === 3 && <WhoStep />}
           {step === 4 && <CommercialStep draftId={draft.id} />}
           {step === 5 && <BudgetDatesStep quote={quotePanel} />}
-          {last && <ReviewStep quote={quotePanel} terms={terms} rights={rights} onTerms={setTerms} onRights={setRights} showErrors={attempted} onEdit={go} />}
+          {last && (
+            <ReviewStep
+              quote={quotePanel}
+              terms={terms}
+              rights={rights}
+              onTerms={setTerms}
+              onRights={setRights}
+              showErrors={attempted}
+              onEdit={go}
+            />
+          )}
           {submit.error ? (
-            <Notice tone="critical" role="alert" className="mt-6" action={errorMessage(submit.error).includes("payment method") ? <Button asChild size="sm" variant="secondary"><Link href="/billing">Open Billing</Link></Button> : undefined}>
+            <Notice
+              tone="critical"
+              role="alert"
+              className="mt-6"
+              action={
+                errorMessage(submit.error).includes("payment method") ? (
+                  <Button asChild size="sm" variant="secondary">
+                    <Link href="/billing">Open Billing</Link>
+                  </Button>
+                ) : undefined
+              }
+            >
               {errorMessage(submit.error)}
             </Notice>
           ) : null}
@@ -168,7 +244,15 @@ export function WizardScreen() {
     );
   }, [draftId, creativeId, router]);
   // The form owns the draft once open, so a background refetch must not reset what is being typed.
-  const draft = useQuery({ queryKey: [...keys.drafts, draftId], queryFn: () => api.campaigns.getDraft({ id: draftId! }), enabled: Boolean(draftId), staleTime: 0, gcTime: 0, refetchOnWindowFocus: false, refetchOnReconnect: false });
+  const draft = useQuery({
+    queryKey: [...keys.drafts, draftId],
+    queryFn: () => api.campaigns.getDraft({ id: draftId! }),
+    enabled: Boolean(draftId),
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
   if (error) return <ErrorState message={error} />;
   return <Async query={draft}>{(d) => <Wizard key={d.id} draft={d} />}</Async>;
 }

@@ -29,11 +29,14 @@ export type ZipFeature = Feature<MultiPolygon, ZipProps>;
 
 const rad = (d: number) => (d * Math.PI) / 180;
 export function milesBetween([lng1, lat1]: LngLat, [lng2, lat2]: LngLat): number {
-  const h = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
+  const h =
+    Math.sin(rad(lat2 - lat1) / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
   return 2 * 3958.8 * Math.asin(Math.sqrt(h));
 }
 
-export const areaLabel = (a: TargetArea) => (a.type === "radius" ? `${a.radiusMiles} miles around ${a.name}` : a.name);
+export const areaLabel = (a: TargetArea) =>
+  a.type === "radius" ? `${a.radiusMiles} miles around ${a.name}` : a.name;
 
 /** Expands any mix of areas to a de-duplicated ZIP set, so overlaps are never double counted or double painted. */
 export function zipsIn(areas: TargetArea[]): Set<string> {
@@ -43,7 +46,8 @@ export function zipsIn(areas: TargetArea[]): Set<string> {
     else if (a.type === "city") geoShapes.cities.find((c) => c.id === a.id)?.zips.forEach((z) => out.add(z));
     else
       for (const { properties: z } of geoShapes.zips.features)
-        if (a.type === "county" ? z.county === a.id : milesBetween(z.center, a.center) <= a.radiusMiles) out.add(z.id);
+        if (a.type === "county" ? z.county === a.id : milesBetween(z.center, a.center) <= a.radiusMiles)
+          out.add(z.id);
   }
   return out;
 }

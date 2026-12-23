@@ -15,12 +15,17 @@ type Filter = "all" | "running" | "waiting" | "ended";
 const filters: Record<Filter, { label: string; statuses?: CampaignStatus[] }> = {
   all: { label: "All" },
   running: { label: "Running", statuses: ["live", "paused"] },
-  waiting: { label: "Waiting", statuses: ["in_review", "changes_requested", "approved", "submitted_to_provider", "scheduled"] },
+  waiting: {
+    label: "Waiting",
+    statuses: ["in_review", "changes_requested", "approved", "submitted_to_provider", "scheduled"],
+  },
   ended: { label: "Ended", statuses: ["completed", "rejected"] },
 };
 
 function Drafts({ drafts }: { drafts: CampaignDraft[] }) {
-  const discard = useAction((api, id: string) => api.campaigns.deleteDraft({ id }), { success: "Draft discarded." });
+  const discard = useAction((api, id: string) => api.campaigns.deleteDraft({ id }), {
+    success: "Draft discarded.",
+  });
   if (!drafts.length) return null;
   return (
     <Panel className="mb-6">
@@ -39,7 +44,12 @@ function Drafts({ drafts }: { drafts: CampaignDraft[] }) {
               <Button asChild variant="secondary" size="sm">
                 <Link href={`/campaigns/new?draft=${d.id}`}>Resume</Link>
               </Button>
-              <Button variant="ghost" size="icon" aria-label={`Discard draft ${name}`} onClick={() => discard.mutate(d.id)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Discard draft ${name}`}
+                onClick={() => discard.mutate(d.id)}
+              >
                 <Trash2 />
               </Button>
             </li>
@@ -63,11 +73,23 @@ export function CampaignsScreen() {
   );
   return (
     <>
-      <PageHeader title="Campaigns" description="A campaign is live only after the advertising provider confirms it is running." actions={create} />
+      <PageHeader
+        title="Campaigns"
+        description="A campaign is live only after the advertising provider confirms it is running."
+        actions={create}
+      />
       <Drafts drafts={drafts.data ?? []} />
       <Panel>
         <div className="overflow-x-auto p-4">
-          <Segmented label="Show" value={filter} onChange={setFilter} options={(Object.keys(filters) as Filter[]).map((value) => ({ value, label: filters[value].label }))} />
+          <Segmented
+            label="Show"
+            value={filter}
+            onChange={setFilter}
+            options={(Object.keys(filters) as Filter[]).map((value) => ({
+              value,
+              label: filters[value].label,
+            }))}
+          />
         </div>
         <Async query={campaigns}>
           {(all) => {
@@ -76,10 +98,15 @@ export function CampaignsScreen() {
             if (!all.length)
               return (
                 <EmptyState icon={<Tv />} title="Your first campaign starts here" action={create}>
-                  Choose a goal, an area, a commercial and a budget. It takes about ten minutes, and nothing runs until you submit it.
+                  Choose a goal, an area, a commercial and a budget. It takes about ten minutes, and nothing
+                  runs until you submit it.
                 </EmptyState>
               );
-            return list.length ? <CampaignTable campaigns={list} /> : <EmptyState title="No campaigns match this filter" />;
+            return list.length ? (
+              <CampaignTable campaigns={list} />
+            ) : (
+              <EmptyState title="No campaigns match this filter" />
+            );
           }}
         </Async>
       </Panel>

@@ -19,7 +19,13 @@ export type WeatherHazard = z.infer<typeof WeatherHazard>;
  * Evidence ladder. A warning says conditions are dangerous; it does not say anything was damaged.
  * Copy and automation must never treat a lower rung as a higher one.
  */
-export const WeatherEvidence = z.enum(["forecast", "watch", "warning", "observed_report", "confirmed_damage"]);
+export const WeatherEvidence = z.enum([
+  "forecast",
+  "watch",
+  "warning",
+  "observed_report",
+  "confirmed_damage",
+]);
 export type WeatherEvidence = z.infer<typeof WeatherEvidence>;
 
 export const WeatherEvent = z.object({

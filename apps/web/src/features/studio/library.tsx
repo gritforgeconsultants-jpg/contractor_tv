@@ -15,7 +15,10 @@ const originLabel = { ai: "Made with AI", template: "From a template", upload: "
 function Card({ c }: { c: Creative }) {
   const assets = useAssets();
   const router = useRouter();
-  const duplicate = useAction((api, id: string) => api.creatives.duplicate({ id }), { success: "Copied to a new draft.", onSuccess: (d) => router.push(`/studio/${d.id}`) });
+  const duplicate = useAction((api, id: string) => api.creatives.duplicate({ id }), {
+    success: "Copied to a new draft.",
+    onSuccess: (d) => router.push(`/studio/${d.id}`),
+  });
   return (
     <Panel className="flex flex-col p-3">
       <Link href={`/studio/${c.id}`} tabIndex={-1} aria-hidden="true">
@@ -67,7 +70,11 @@ export function LibraryScreen() {
   );
   return (
     <>
-      <PageHeader title="Commercials" description="Make, edit and approve what goes on TV." actions={create} />
+      <PageHeader
+        title="Commercials"
+        description="Make, edit and approve what goes on TV."
+        actions={create}
+      />
       <Async query={creatives}>
         {(list) =>
           list.length ? (

@@ -1,6 +1,16 @@
 import type { ReactNode } from "react";
 
-export function PageHeader({ title, description, actions, back }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; back?: ReactNode }) {
+export function PageHeader({
+  title,
+  description,
+  actions,
+  back,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  back?: ReactNode;
+}) {
   return (
     <header className="mb-6">
       {back && <div className="mb-2 text-sm">{back}</div>}
@@ -20,7 +30,10 @@ export function Facts({ items, className }: { items: [ReactNode, ReactNode][]; c
   return (
     <dl className={className}>
       {items.map(([k, v], i) => (
-        <div key={i} className="flex flex-wrap justify-between gap-x-6 gap-y-0.5 border-t border-line py-2.5 text-sm first:border-t-0">
+        <div
+          key={i}
+          className="flex flex-wrap justify-between gap-x-6 gap-y-0.5 border-t border-line py-2.5 text-sm first:border-t-0"
+        >
           <dt className="text-ink-3">{k}</dt>
           <dd className="min-w-0 text-right font-medium break-words">{v}</dd>
         </div>

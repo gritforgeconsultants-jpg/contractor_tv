@@ -32,7 +32,11 @@ export const CreateUploadInput = z
   .superRefine((v, ctx) => {
     const limit = UPLOAD_LIMITS[v.kind];
     if (!(limit.mimeTypes as readonly string[]).includes(v.mimeType))
-      ctx.addIssue({ code: "custom", path: ["mimeType"], message: `${v.name} is not a supported file type.` });
+      ctx.addIssue({
+        code: "custom",
+        path: ["mimeType"],
+        message: `${v.name} is not a supported file type.`,
+      });
     if (v.sizeBytes > limit.maxBytes)
       ctx.addIssue({
         code: "custom",
@@ -122,7 +126,13 @@ export const CreativeTemplate = z.object({
 });
 export type CreativeTemplate = z.infer<typeof CreativeTemplate>;
 
-export const VoiceOption = z.object({ id: Id, name: z.string(), description: z.string(), pitch: z.number(), rate: z.number() });
+export const VoiceOption = z.object({
+  id: Id,
+  name: z.string(),
+  description: z.string(),
+  pitch: z.number(),
+  rate: z.number(),
+});
 export type VoiceOption = z.infer<typeof VoiceOption>;
 export const MusicOption = z.object({ id: Id, name: z.string(), mood: z.string(), license: z.string() });
 export type MusicOption = z.infer<typeof MusicOption>;

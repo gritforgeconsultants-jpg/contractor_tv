@@ -1,5 +1,19 @@
 "use client";
-import { Badge, Button, Dialog, Field, Input, Logo, Menu, MenuItem, MenuLabel, MenuSeparator, Sheet, Textarea, cn } from "@ctv/ui";
+import {
+  Badge,
+  Button,
+  Dialog,
+  Field,
+  Input,
+  Logo,
+  Menu,
+  MenuItem,
+  MenuLabel,
+  MenuSeparator,
+  Sheet,
+  Textarea,
+  cn,
+} from "@ctv/ui";
 import { ChevronsUpDown, LifeBuoy, LogOut, Menu as MenuIcon, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,7 +32,9 @@ export interface NavItem {
 function Nav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   const pathname = usePathname();
   // The longest match wins, so /admin does not light up on /admin/customers.
-  const active = items.filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const active = items
+    .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-2">
       <ul className="space-y-0.5">
@@ -82,28 +98,47 @@ function SupportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 export function DemoBanner() {
   return (
     <p className="bg-caution-soft px-4 py-1.5 text-center text-[0.8125rem] text-caution">
-      <strong className="font-semibold">Demonstration mode.</strong> All data is invented. Nothing airs and no one is charged.
+      <strong className="font-semibold">Demonstration mode.</strong> All data is invented. Nothing airs and no
+      one is charged.
     </p>
   );
 }
 
-export function Shell({ items, homeHref, label, children }: { items: NavItem[]; homeHref: string; label?: string; children: ReactNode }) {
+export function Shell({
+  items,
+  homeHref,
+  label,
+  children,
+}: {
+  items: NavItem[];
+  homeHref: string;
+  label?: string;
+  children: ReactNode;
+}) {
   const session = useCurrentSession();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [support, setSupport] = useState(false);
-  const membership = session.memberships.find((m) => m.accountId === session.activeAccountId) ?? session.memberships[0]!;
+  const membership =
+    session.memberships.find((m) => m.accountId === session.activeAccountId) ?? session.memberships[0]!;
   const logout = useAction((api) => api.auth.logout(), { onSuccess: () => router.replace("/login") });
-  const reset = useAction(async () => (await import("@/services/mock")).resetDemo(), { success: "Demo data restored." });
+  const reset = useAction(async () => (await import("@/services/mock")).resetDemo(), {
+    success: "Demo data restored.",
+  });
 
   const account = (
     <div className="border-t border-white/10 p-3">
       <Menu
         align="start"
         trigger={
-          <button type="button" className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-white/8">
+          <button
+            type="button"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-white/8"
+          >
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-white">{membership.accountName}</span>
+              <span className="block truncate text-sm font-semibold text-white">
+                {membership.accountName}
+              </span>
               <span className="block truncate text-xs text-navy-300">{session.user.fullName}</span>
             </span>
             <ChevronsUpDown className="size-4 text-navy-300" aria-hidden="true" />
@@ -136,7 +171,7 @@ export function Shell({ items, homeHref, label, children }: { items: NavItem[]; 
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="on-navy sticky top-0 hidden h-dvh flex-col bg-navy-950 lg:flex">
-        <div className="flex items-center gap-2 px-5 py-5">
+        <div className="flex flex-wrap items-center gap-2 px-5 py-5">
           <Link href={homeHref} aria-label="ContractorTV home">
             <Logo tone="navy" />
           </Link>
@@ -154,7 +189,13 @@ export function Shell({ items, homeHref, label, children }: { items: NavItem[]; 
             <MenuIcon />
           </Button>
         </div>
-        <Sheet open={open} onOpenChange={setOpen} side="left" title="Menu" className="on-navy bg-navy-950 text-white [&>div:nth-child(2)]:p-0">
+        <Sheet
+          open={open}
+          onOpenChange={setOpen}
+          side="left"
+          title="Menu"
+          className="on-navy bg-navy-950 text-white [&>div:nth-child(2)]:p-0"
+        >
           <div className="flex h-full flex-col">
             <Nav items={items} onNavigate={() => setOpen(false)} />
             {account}

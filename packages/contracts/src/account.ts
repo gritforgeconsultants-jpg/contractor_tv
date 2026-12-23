@@ -53,8 +53,15 @@ export type CampaignObjective = z.infer<typeof CampaignObjective>;
 export const Address = z.object({
   street: z.string().trim().min(3, "Enter a street address"),
   city: z.string().trim().min(2, "Enter a city"),
-  state: z.string().trim().regex(/^[A-Za-z]{2}$/, "Use the 2-letter state code").toUpperCase(),
-  zip: z.string().trim().regex(/^\d{5}$/, "Enter a 5-digit ZIP code"),
+  state: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z]{2}$/, "Use the 2-letter state code")
+    .toUpperCase(),
+  zip: z
+    .string()
+    .trim()
+    .regex(/^\d{5}$/, "Enter a 5-digit ZIP code"),
 });
 
 export const BrandColors = z.object({ primary: HexColor, secondary: HexColor });

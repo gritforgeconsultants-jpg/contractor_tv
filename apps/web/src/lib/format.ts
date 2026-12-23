@@ -12,14 +12,23 @@ export const formatMoneyRounded = (cents: number) => usd0.format(cents / 100);
 export const formatNumber = (n: number) => integer.format(n);
 export const formatCompact = (n: number) => (Math.abs(n) < 10_000 ? integer.format(n) : compact.format(n));
 export const formatPercent = (ratio: number, digits = 1) => `${(ratio * 100).toFixed(digits)}%`;
-export const formatRange = (r: { low: number; high: number }) => `${formatCompact(r.low)} to ${formatCompact(r.high)}`;
+export const formatRange = (r: { low: number; high: number }) =>
+  `${formatCompact(r.low)} to ${formatCompact(r.high)}`;
 
-export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" }) {
+export function formatDate(
+  iso: string,
+  opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" },
+) {
   return (iso.length === 10 ? parseIsoDate(iso) : new Date(iso)).toLocaleDateString("en-US", opts);
 }
 export const formatShortDate = (iso: string) => formatDate(iso, { month: "short", day: "numeric" });
 export const formatDateTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  new Date(iso).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 export function formatRelative(iso: string, now = Date.now()): string {
   const minutes = Math.round((new Date(iso).getTime() - now) / 60_000);
   const rtf = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" });

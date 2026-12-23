@@ -1,6 +1,11 @@
 "use client";
 import { CheckIcon, ChevronDown, CircleAlert } from "lucide-react";
-import { Checkbox as CheckboxPrimitive, RadioGroup as RadioPrimitive, Slider as SliderPrimitive, Switch as SwitchPrimitive } from "radix-ui";
+import {
+  Checkbox as CheckboxPrimitive,
+  RadioGroup as RadioPrimitive,
+  Slider as SliderPrimitive,
+  Switch as SwitchPrimitive,
+} from "radix-ui";
 import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "./cn";
 
@@ -35,7 +40,16 @@ interface FieldProps {
   className?: string;
   children: ReactNode;
 }
-export function Field({ label, hint, error, required = false, optional, group, className, children }: FieldProps) {
+export function Field({
+  label,
+  hint,
+  error,
+  required = false,
+  optional,
+  group,
+  className,
+  children,
+}: FieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -56,7 +70,11 @@ export function Field({ label, hint, error, required = false, optional, group, c
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="flex items-start gap-1.5 text-[0.8125rem] font-medium text-critical">
+        <p
+          id={errorId}
+          role="alert"
+          className="flex items-start gap-1.5 text-[0.8125rem] font-medium text-critical"
+        >
           <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           {error}
         </p>
@@ -65,7 +83,11 @@ export function Field({ label, hint, error, required = false, optional, group, c
   );
   if (group)
     return (
-      <fieldset className={cn("min-w-0", className)} aria-describedby={describedBy} data-invalid={error ? true : undefined}>
+      <fieldset
+        className={cn("min-w-0", className)}
+        aria-describedby={describedBy}
+        data-invalid={error ? true : undefined}
+      >
         <legend className={cn(labelClass, "mb-1.5")}>{labelContent}</legend>
         <div className="space-y-1.5">{body}</div>
       </fieldset>
@@ -90,7 +112,13 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
-  return <textarea {...props} {...useFieldProps(props)} className={cn(control, "min-h-20 py-2 leading-relaxed", className)} />;
+  return (
+    <textarea
+      {...props}
+      {...useFieldProps(props)}
+      className={cn(control, "min-h-20 py-2 leading-relaxed", className)}
+    />
+  );
 }
 
 /** A native select: best keyboard, touch and screen reader behavior for free. */
@@ -100,7 +128,10 @@ export function Select({ className, children, ...props }: ComponentProps<"select
       <select {...props} {...useFieldProps(props)} className={cn(control, "h-10 appearance-none pr-9")}>
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+      <ChevronDown
+        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-3"
+        aria-hidden="true"
+      />
     </span>
   );
 }
@@ -114,7 +145,10 @@ interface MoneyInputProps extends Omit<ComponentProps<"input">, "value" | "onCha
 export function MoneyInput({ value, onChange, className, ...props }: MoneyInputProps) {
   return (
     <span className={cn("relative block", className)}>
-      <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-ink-3" aria-hidden="true">
+      <span
+        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-ink-3"
+        aria-hidden="true"
+      >
         $
       </span>
       <Input
@@ -157,7 +191,15 @@ interface CheckFieldProps {
   onCheckedChange: (checked: boolean) => void;
   className?: string;
 }
-export function CheckField({ label, hint, error, checked, disabled, onCheckedChange, className }: CheckFieldProps) {
+export function CheckField({
+  label,
+  hint,
+  error,
+  checked,
+  disabled,
+  onCheckedChange,
+  className,
+}: CheckFieldProps) {
   const id = useId();
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
@@ -204,13 +246,23 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
   );
 }
 
-export function Slider({ className, label, ...props }: ComponentProps<typeof SliderPrimitive.Root> & { label: string }) {
+export function Slider({
+  className,
+  label,
+  ...props
+}: ComponentProps<typeof SliderPrimitive.Root> & { label: string }) {
   return (
-    <SliderPrimitive.Root {...props} className={cn("relative flex h-6 w-full touch-none items-center select-none", className)}>
+    <SliderPrimitive.Root
+      {...props}
+      className={cn("relative flex h-6 w-full touch-none items-center select-none", className)}
+    >
       <SliderPrimitive.Track className="relative h-1.5 grow rounded-full bg-line">
         <SliderPrimitive.Range className="absolute h-full rounded-full bg-brand" />
       </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb aria-label={label} className="block size-5 rounded-full border-2 border-brand bg-white shadow-panel" />
+      <SliderPrimitive.Thumb
+        aria-label={label}
+        className="block size-5 rounded-full border-2 border-brand bg-white shadow-panel"
+      />
     </SliderPrimitive.Root>
   );
 }
@@ -219,11 +271,24 @@ interface ChoiceCardsProps<T extends string> {
   value: T | null;
   onChange: (value: T) => void;
   label: string;
-  options: { value: T; title: string; description?: string; icon?: ReactNode; disabled?: boolean; note?: string }[];
+  options: {
+    value: T;
+    title: string;
+    description?: string;
+    icon?: ReactNode;
+    disabled?: boolean;
+    note?: string;
+  }[];
   className?: string;
 }
 /** Radio group drawn as selectable panels. */
-export function ChoiceCards<T extends string>({ value, onChange, options, label, className }: ChoiceCardsProps<T>) {
+export function ChoiceCards<T extends string>({
+  value,
+  onChange,
+  options,
+  label,
+  className,
+}: ChoiceCardsProps<T>) {
   return (
     <RadioPrimitive.Root
       value={value ?? ""}
@@ -238,11 +303,19 @@ export function ChoiceCards<T extends string>({ value, onChange, options, label,
           disabled={o.disabled}
           className="group flex gap-3 rounded-lg border border-line bg-surface p-4 text-left shadow-panel transition-colors hover:border-line-strong disabled:cursor-not-allowed disabled:bg-subtle data-[state=checked]:border-brand data-[state=checked]:bg-brand-soft data-[state=checked]:ring-1 data-[state=checked]:ring-brand"
         >
-          {o.icon && <span className="mt-0.5 text-ink-3 group-data-[state=checked]:text-brand [&_svg]:size-5">{o.icon}</span>}
+          {o.icon && (
+            <span className="mt-0.5 text-ink-3 group-data-[state=checked]:text-brand [&_svg]:size-5">
+              {o.icon}
+            </span>
+          )}
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-ink">{o.title}</span>
-            {o.description && <span className="mt-0.5 block text-[0.8125rem] text-ink-2">{o.description}</span>}
-            {o.note && <span className="mt-1.5 block text-[0.8125rem] font-medium text-caution">{o.note}</span>}
+            {o.description && (
+              <span className="mt-0.5 block text-[0.8125rem] text-ink-2">{o.description}</span>
+            )}
+            {o.note && (
+              <span className="mt-1.5 block text-[0.8125rem] font-medium text-caution">{o.note}</span>
+            )}
           </span>
           <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-line-strong bg-white group-data-[state=checked]:border-brand">
             <RadioPrimitive.Indicator className="size-2 rounded-full bg-brand" />
@@ -272,7 +345,9 @@ export function Chips<T extends string>({ options, value, onChange }: ChipsProps
             onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
             className={cn(
               "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-[0.8125rem] font-medium transition-colors",
-              on ? "border-brand bg-brand-soft text-brand-hover" : "border-line-strong bg-surface text-ink-2 hover:bg-subtle",
+              on
+                ? "border-brand bg-brand-soft text-brand-hover"
+                : "border-line-strong bg-surface text-ink-2 hover:bg-subtle",
             )}
           >
             {on && <CheckIcon className="size-3.5" aria-hidden="true" />}

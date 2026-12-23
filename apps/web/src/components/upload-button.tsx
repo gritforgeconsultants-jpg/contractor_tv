@@ -35,7 +35,16 @@ export function UploadButton({ kinds, multiple, onUploaded, children, ...props }
   }
   return (
     <>
-      <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-hidden="true" multiple={multiple} accept={kinds.flatMap((k) => [...UPLOAD_LIMITS[k].mimeTypes]).join(",")} onChange={(e) => void handle(e.target.files)} />
+      <input
+        ref={input}
+        type="file"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        multiple={multiple}
+        accept={kinds.flatMap((k) => [...UPLOAD_LIMITS[k].mimeTypes]).join(",")}
+        onChange={(e) => void handle(e.target.files)}
+      />
       <Button variant="secondary" {...props} loading={busy} onClick={() => input.current?.click()}>
         {!busy && <Upload />} {children}
       </Button>

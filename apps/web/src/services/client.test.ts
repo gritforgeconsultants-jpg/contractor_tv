@@ -1,4 +1,4 @@
-import { ApiError, api as registry, voiceoverFit, type Endpoint } from "@ctv/contracts";
+import { type ApiError, api as registry, voiceoverFit, type Endpoint } from "@ctv/contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { addDays, today } from "@/lib/dates";
 import { api } from "./index";
@@ -24,10 +24,16 @@ describe("mock adapter honors the contract", () => {
       "creatives.get": { id: "crv_roof30" },
     };
     await api.auth.demoLogin({ as: "admin" });
-    const reads = Object.entries(registry).flatMap(([g, es]) => Object.entries(es as Record<string, Endpoint>).filter(([, e]) => e.method === "GET").map(([n]) => [g, n] as const));
+    const reads = Object.entries(registry).flatMap(([g, es]) =>
+      Object.entries(es as Record<string, Endpoint>)
+        .filter(([, e]) => e.method === "GET")
+        .map(([n]) => [g, n] as const),
+    );
     expect(reads.length).toBeGreaterThan(20);
     for (const [g, n] of reads) {
-      const call = (api as unknown as Record<string, Record<string, (i?: unknown) => Promise<unknown>>>)[g]![n]!;
+      const call = (api as unknown as Record<string, Record<string, (i?: unknown) => Promise<unknown>>>)[g]![
+        n
+      ]!;
       await expect(call(special[`${g}.${n}`]), `${g}.${n}`).resolves.toBeDefined();
     }
   });
@@ -42,10 +48,26 @@ describe("mock adapter honors the contract", () => {
 describe("campaign lifecycle", () => {
   async function submitDraft() {
     const draft = await api.campaigns.createDraft({});
-    const values = { ...draft.values, name: "Test campaign", objective: "phone_calls" as const, services: ["Roof repair"], creativeId: "crv_roof30" };
+    const values = {
+      ...draft.values,
+      name: "Test campaign",
+      objective: "phone_calls" as const,
+      services: ["Roof repair"],
+      creativeId: "crv_roof30",
+    };
     await api.campaigns.saveDraft({ id: draft.id, step: 6, values });
     const quote = await api.campaigns.quote(values);
-    return { draft, quote, submit: (total: number) => api.campaigns.submit({ draftId: draft.id, acceptTerms: true, confirmCreativeRights: true, acknowledgedTotalCents: total }) };
+    return {
+      draft,
+      quote,
+      submit: (total: number) =>
+        api.campaigns.submit({
+          draftId: draft.id,
+          acceptTerms: true,
+          confirmCreativeRights: true,
+          acknowledgedTotalCents: total,
+        }),
+    };
   }
   it("submits into review, never live, and is idempotent", async () => {
     const { quote, submit } = await submitDraft();
@@ -78,10 +100,19 @@ describe("geography", () => {
   it("does not double count overlapping areas", async () => {
     const [plano] = await api.geo.search({ query: "Plano", type: "city" });
     const [collin] = await api.geo.search({ query: "Collin", type: "county" });
-    const both = await api.geo.summarize({ include: [{ ...plano!, type: "city" }, { ...collin!, type: "county" }], exclude: [] });
+    const both = await api.geo.summarize({
+      include: [
+        { ...plano!, type: "city" },
+        { ...collin!, type: "county" },
+      ],
+      exclude: [],
+    });
     const county = await api.geo.summarize({ include: [{ ...collin!, type: "county" }], exclude: [] });
     expect(both.estimatedHouseholds).toBe(county.estimatedHouseholds);
-    const without = await api.geo.summarize({ include: [{ ...collin!, type: "county" }], exclude: [{ ...plano!, type: "city" }] });
+    const without = await api.geo.summarize({
+      include: [{ ...collin!, type: "county" }],
+      exclude: [{ ...plano!, type: "city" }],
+    });
     expect(without.zipCount).toBeLessThan(county.zipCount);
   });
 });
@@ -91,7 +122,11 @@ describe("commercials", () => {
     for (const t of await api.creatives.templates())
       for (const scenes of [t.scenes.s15, t.scenes.s30]) {
         expect([15, 30]).toContain(scenes.reduce((s, x) => s + x.durationSec, 0));
-        for (const s of scenes) expect(voiceoverFit(s.voiceover.replaceAll("{business}", "Ridgeline Roofing"), s.durationSec).fits, `${t.industry}/${s.label}`).toBe(true);
+        for (const s of scenes)
+          expect(
+            voiceoverFit(s.voiceover.replaceAll("{business}", "Ridgeline Roofing"), s.durationSec).fits,
+            `${t.industry}/${s.label}`,
+          ).toBe(true);
       }
   });
   it("locks approved commercials and refuses stale saves", async () => {
@@ -106,7 +141,9 @@ describe("commercials", () => {
 describe("StormWatch", () => {
   it("will not activate while paused", async () => {
     await api.storm.setPaused({ paused: true });
-    await expect(api.storm.decideMatch({ id: "mat_1", approve: true })).rejects.toMatchObject({ code: "conflict" });
+    await expect(api.storm.decideMatch({ id: "mat_1", approve: true })).rejects.toMatchObject({
+      code: "conflict",
+    });
     await api.storm.setPaused({ paused: false });
     const match = await api.storm.decideMatch({ id: "mat_1", approve: true });
     expect((await api.campaigns.get({ id: match.campaignId! })).status).toBe("submitted_to_provider");
@@ -115,9 +152,16 @@ describe("StormWatch", () => {
 
 describe("dashboard", () => {
   it("reports unavailable, not zero, when nothing ran", async () => {
-    await api.auth.signup({ fullName: "New Owner", businessName: "New Co", email: "new@example.com", password: "a-long-password", acceptTerms: true });
+    await api.auth.signup({
+      fullName: "New Owner",
+      businessName: "New Co",
+      email: "new@example.com",
+      password: "a-long-password",
+      acceptTerms: true,
+    });
     const d = await api.dashboard.get(range);
-    for (const m of Object.values(d.metrics)) expect(m).toMatchObject({ value: null, provenance: "unavailable" });
+    for (const m of Object.values(d.metrics))
+      expect(m).toMatchObject({ value: null, provenance: "unavailable" });
   });
 });
 
@@ -139,16 +183,30 @@ describe("HTTP adapter", () => {
     expect(JSON.parse(calls[2]![1]!.body as string)).toEqual({ key: "x", enabled: true });
   });
   it("maps error bodies, bare statuses, bad shapes and network failures", async () => {
-    const errors = async (r: () => Promise<Response>) => client(r as unknown as typeof fetch).leads.list().catch((e: ApiError) => e);
+    const errors = async (r: () => Promise<Response>) =>
+      client(r as unknown as typeof fetch)
+        .leads.list()
+        .catch((e: ApiError) => e);
     vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await errors(async () => Response.json({ error: { code: "payment_required", message: "Card declined" } }, { status: 402 }))).toMatchObject({ code: "payment_required", message: "Card declined" });
-    expect(await errors(async () => new Response("<html>", { status: 503 }))).toMatchObject({ code: "unavailable" });
+    expect(
+      await errors(async () =>
+        Response.json({ error: { code: "payment_required", message: "Card declined" } }, { status: 402 }),
+      ),
+    ).toMatchObject({ code: "payment_required", message: "Card declined" });
+    expect(await errors(async () => new Response("<html>", { status: 503 }))).toMatchObject({
+      code: "unavailable",
+    });
     expect(await errors(async () => Response.json([{ nope: 1 }]))).toMatchObject({ code: "internal" });
-    expect(await errors(async () => Promise.reject(new TypeError("offline")))).toMatchObject({ code: "unavailable" });
+    expect(await errors(async () => Promise.reject(new TypeError("offline")))).toMatchObject({
+      code: "unavailable",
+    });
   });
   it("rejects invalid input before any request", async () => {
     const fetcher = vi.fn() as unknown as typeof fetch;
-    await expect(client(fetcher).auth.login({ email: "nope", password: "x" })).rejects.toMatchObject({ code: "validation_failed", fieldErrors: { email: "Enter a valid email address" } });
+    await expect(client(fetcher).auth.login({ email: "nope", password: "x" })).rejects.toMatchObject({
+      code: "validation_failed",
+      fieldErrors: { email: "Enter a valid email address" },
+    });
     expect(fetcher).not.toHaveBeenCalled();
   });
 });

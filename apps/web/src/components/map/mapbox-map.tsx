@@ -13,7 +13,15 @@ interface Props extends MapViewProps {
 const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
 
 /** Same props as the SVG map. Needs a public token; see docs/INTEGRATIONS.md. */
-export default function MapboxMap({ token, onError, label, regions, circles = [], onRegionClick, onMapClick }: Props) {
+export default function MapboxMap({
+  token,
+  onError,
+  label,
+  regions,
+  circles = [],
+  onRegionClick,
+  onMapClick,
+}: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const [ready, setReady] = useState(false);
@@ -26,7 +34,14 @@ export default function MapboxMap({ token, onError, label, regions, circles = []
     let loaded = false;
     let m: mapboxgl.Map;
     try {
-      m = new mapboxgl.Map({ accessToken: token, container: container.current!, style: "mapbox://styles/mapbox/light-v11", center: [-96.97, 32.98], zoom: 8.1, cooperativeGestures: true });
+      m = new mapboxgl.Map({
+        accessToken: token,
+        container: container.current!,
+        style: "mapbox://styles/mapbox/light-v11",
+        center: [-96.97, 32.98],
+        zoom: 8.1,
+        cooperativeGestures: true,
+      });
     } catch {
       callbacks.current.onError(); // No WebGL
       return;
@@ -39,10 +54,30 @@ export default function MapboxMap({ token, onError, label, regions, circles = []
       loaded = true;
       m.addSource("regions", { type: "geojson", data: empty });
       m.addSource("circles", { type: "geojson", data: empty });
-      m.addLayer({ id: "regions-fill", type: "fill", source: "regions", paint: { "fill-color": ["get", "fill"], "fill-opacity": ["get", "opacity"] } });
-      m.addLayer({ id: "regions-line", type: "line", source: "regions", paint: { "line-color": "#47587a", "line-width": 0.6 } });
-      m.addLayer({ id: "circles-fill", type: "fill", source: "circles", paint: { "fill-color": ["get", "color"], "fill-opacity": 0.16 } });
-      m.addLayer({ id: "circles-line", type: "line", source: "circles", paint: { "line-color": ["get", "color"], "line-width": 2 } });
+      m.addLayer({
+        id: "regions-fill",
+        type: "fill",
+        source: "regions",
+        paint: { "fill-color": ["get", "fill"], "fill-opacity": ["get", "opacity"] },
+      });
+      m.addLayer({
+        id: "regions-line",
+        type: "line",
+        source: "regions",
+        paint: { "line-color": "#47587a", "line-width": 0.6 },
+      });
+      m.addLayer({
+        id: "circles-fill",
+        type: "fill",
+        source: "circles",
+        paint: { "fill-color": ["get", "color"], "fill-opacity": 0.16 },
+      });
+      m.addLayer({
+        id: "circles-line",
+        type: "line",
+        source: "circles",
+        paint: { "line-color": ["get", "color"], "line-width": 2 },
+      });
       setReady(true);
     });
     m.on("error", () => {
@@ -50,7 +85,9 @@ export default function MapboxMap({ token, onError, label, regions, circles = []
     });
     m.on("click", (e) => {
       if (callbacks.current.onMapClick) return callbacks.current.onMapClick([e.lngLat.lng, e.lngLat.lat]);
-      const id: unknown = m.getLayer("regions-fill") && m.queryRenderedFeatures(e.point, { layers: ["regions-fill"] })[0]?.properties?.id;
+      const id: unknown =
+        m.getLayer("regions-fill") &&
+        m.queryRenderedFeatures(e.point, { layers: ["regions-fill"] })[0]?.properties?.id;
       if (typeof id === "string") callbacks.current.onRegionClick?.(id);
     });
     m.on("mousemove", "regions-fill", (e) => {
@@ -68,11 +105,27 @@ export default function MapboxMap({ token, onError, label, regions, circles = []
     if (!ready || !map.current) return;
     map.current.getSource<GeoJSONSource>("regions")?.setData({
       type: "FeatureCollection",
-      features: regions.map((r) => ({ type: "Feature", geometry: r.geometry, properties: { id: r.id, name: r.name, detail: r.detail ?? "", fill: r.fill ?? "#ffffff", opacity: r.fill ? 0.6 : 0.01 } })),
+      features: regions.map((r) => ({
+        type: "Feature",
+        geometry: r.geometry,
+        properties: {
+          id: r.id,
+          name: r.name,
+          detail: r.detail ?? "",
+          fill: r.fill ?? "#ffffff",
+          opacity: r.fill ? 0.6 : 0.01,
+        },
+      })),
     });
     map.current.getSource<GeoJSONSource>("circles")?.setData({
       type: "FeatureCollection",
-      features: circles.map((c) => ({ type: "Feature", geometry: geoCircle().center(c.center).radius(c.radiusMiles / 69.09)(), properties: { color: c.color } })),
+      features: circles.map((c) => ({
+        type: "Feature",
+        geometry: geoCircle()
+          .center(c.center)
+          .radius(c.radiusMiles / 69.09)(),
+        properties: { color: c.color },
+      })),
     });
   }, [ready, regions, circles]);
 

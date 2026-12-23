@@ -23,7 +23,15 @@ const hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777
 const slug = (s) => s.toLowerCase().replace(/[^a-z]+/g, "-");
 /** d3-geo wants clockwise exterior rings; polygon-clipping emits counter-clockwise. */
 const rewind = (f) =>
-  geoArea(f) > 1 ? { ...f, geometry: { ...f.geometry, coordinates: f.geometry.coordinates.map((p) => p.map((r) => [...r].reverse())) } } : f;
+  geoArea(f) > 1
+    ? {
+        ...f,
+        geometry: {
+          ...f.geometry,
+          coordinates: f.geometry.coordinates.map((p) => p.map((r) => [...r].reverse())),
+        },
+      }
+    : f;
 const multi = (g) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates);
 
 const all = feature(atlas, atlas.objects.counties).features.filter((f) => [...CORE, ...OUTER].includes(f.id));
@@ -52,22 +60,62 @@ for (const county of core) {
 const zipFeatures = zips.flatMap((z) => {
   const clipped = polygonClipping.intersection([cellOf.get(z)], multi(z.county.geometry));
   if (!clipped.length) return [];
-  const f = rewind({ type: "Feature", geometry: { type: "MultiPolygon", coordinates: round(clipped) }, properties: {} });
+  const f = rewind({
+    type: "Feature",
+    geometry: { type: "MultiPolygon", coordinates: round(clipped) },
+    properties: {},
+  });
   const h = hash(z.zip);
   const id = `zip:${z.zip}`;
-  return [{ ...f, id, properties: { id, name: z.zip, city: z.city, county: `county:${z.county.id}`, center: round([z.longitude, z.latitude]), households: 4200 + (h % 14800), squareMiles: Math.round(geoArea(f) * SQ_MILES_PER_STERADIAN * 10) / 10 } }];
+  return [
+    {
+      ...f,
+      id,
+      properties: {
+        id,
+        name: z.zip,
+        city: z.city,
+        county: `county:${z.county.id}`,
+        center: round([z.longitude, z.latitude]),
+        households: 4200 + (h % 14800),
+        squareMiles: Math.round(geoArea(f) * SQ_MILES_PER_STERADIAN * 10) / 10,
+      },
+    },
+  ];
 });
 const countyFeatures = all.map((c) => {
   const id = `county:${c.id}`;
   const members = zipFeatures.filter((z) => z.properties.county === id);
-  const f = rewind({ type: "Feature", geometry: { type: "MultiPolygon", coordinates: round(multi(c.geometry)) }, properties: {} });
-  return { ...f, id, properties: { id, name: `${c.properties.name} County`, core: CORE.includes(c.id), center: round(geoCentroid(c)), households: members.reduce((s, m) => s + m.properties.households, 0) } };
+  const f = rewind({
+    type: "Feature",
+    geometry: { type: "MultiPolygon", coordinates: round(multi(c.geometry)) },
+    properties: {},
+  });
+  return {
+    ...f,
+    id,
+    properties: {
+      id,
+      name: `${c.properties.name} County`,
+      core: CORE.includes(c.id),
+      center: round(geoCentroid(c)),
+      households: members.reduce((s, m) => s + m.properties.households, 0),
+    },
+  };
 });
-const cities = Object.values(Object.groupBy(zipFeatures, (z) => z.properties.city)).map((group) => {
-  const avg = (k) => group.reduce((s, z) => s + z.properties.center[k], 0) / group.length;
-  const name = group[0].properties.city;
-  return { id: `city:${slug(name)}-tx`, name, center: round([avg(0), avg(1)]), households: group.reduce((s, z) => s + z.properties.households, 0), zips: group.map((z) => z.id) };
-}).sort((a, b) => b.households - a.households);
+const cities = Object.values(Object.groupBy(zipFeatures, (z) => z.properties.city))
+  .map((group) => {
+    const avg = (k) => group.reduce((s, z) => s + z.properties.center[k], 0) / group.length;
+    const name = group[0].properties.city;
+    return {
+      id: `city:${slug(name)}-tx`,
+      name,
+      center: round([avg(0), avg(1)]),
+      households: group.reduce((s, z) => s + z.properties.households, 0),
+      zips: group.map((z) => z.id),
+    };
+  })
+  .sort((a, b) => b.households - a.households);
 
 const out = JSON.stringify({
   market: "Dallas–Fort Worth, Texas",
@@ -76,4 +124,6 @@ const out = JSON.stringify({
   cities,
 });
 writeFileSync(new URL("../apps/web/src/data/demo-geo.json", import.meta.url), out);
-console.log(`${zipFeatures.length} ZIPs, ${cities.length} cities, ${countyFeatures.length} counties, ${(out.length / 1024) | 0} KB`);
+console.log(
+  `${zipFeatures.length} ZIPs, ${cities.length} cities, ${countyFeatures.length} counties, ${(out.length / 1024) | 0} KB`,
+);

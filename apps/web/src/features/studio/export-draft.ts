@@ -1,13 +1,20 @@
 import { canDownloadDraft, drawFrame, totalDuration, type MediaMap, type RenderableCreative } from "./render";
 
 /** Records the preview in real time and returns a watermarked WebM without sound. */
-export async function recordDraft(creative: RenderableCreative, media: MediaMap, onProgress: (ratio: number) => void): Promise<Blob> {
+export async function recordDraft(
+  creative: RenderableCreative,
+  media: MediaMap,
+  onProgress: (ratio: number) => void,
+): Promise<Blob> {
   if (!canDownloadDraft()) throw new Error("This browser cannot record video. Try Chrome, Edge or Firefox.");
   const canvas = Object.assign(document.createElement("canvas"), { width: 1280, height: 720 });
   const ctx = canvas.getContext("2d")!;
   const duration = totalDuration(creative.scenes);
   drawFrame(ctx, creative, 0, media, true);
-  const recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: "video/webm", videoBitsPerSecond: 5_000_000 });
+  const recorder = new MediaRecorder(canvas.captureStream(30), {
+    mimeType: "video/webm",
+    videoBitsPerSecond: 5_000_000,
+  });
   const chunks: Blob[] = [];
   recorder.ondataavailable = (e) => chunks.push(e.data);
   const finished = new Promise<Blob>((resolve, reject) => {

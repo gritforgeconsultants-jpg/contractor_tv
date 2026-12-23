@@ -32,16 +32,58 @@ export const industryLabel: Labels<Industry> = {
 };
 export const industryServices: Record<Industry, string[]> = {
   roofing: ["Roof replacement", "Roof repair", "Roof inspection", "Gutters", "Siding", "Skylights"],
-  hvac: ["AC repair", "AC replacement", "Heating repair", "Furnace replacement", "Seasonal tune-up", "Indoor air quality"],
-  plumbing: ["Emergency plumbing", "Water heaters", "Drain cleaning", "Leak repair", "Repiping", "Sewer lines"],
+  hvac: [
+    "AC repair",
+    "AC replacement",
+    "Heating repair",
+    "Furnace replacement",
+    "Seasonal tune-up",
+    "Indoor air quality",
+  ],
+  plumbing: [
+    "Emergency plumbing",
+    "Water heaters",
+    "Drain cleaning",
+    "Leak repair",
+    "Repiping",
+    "Sewer lines",
+  ],
   electrical: ["Panel upgrades", "EV chargers", "Generators", "Lighting", "Rewiring", "Safety inspection"],
   general: ["Additions", "New construction", "Garages", "Decks", "Structural repair", "Permits and design"],
-  landscaping: ["Lawn care", "Landscape design", "Irrigation", "Patios and walkways", "Tree service", "Outdoor lighting"],
-  restoration: ["Water damage", "Fire damage", "Mold remediation", "Storm cleanup", "Board-up", "Contents cleaning"],
+  landscaping: [
+    "Lawn care",
+    "Landscape design",
+    "Irrigation",
+    "Patios and walkways",
+    "Tree service",
+    "Outdoor lighting",
+  ],
+  restoration: [
+    "Water damage",
+    "Fire damage",
+    "Mold remediation",
+    "Storm cleanup",
+    "Board-up",
+    "Contents cleaning",
+  ],
   solar: ["Solar panels", "Battery storage", "Solar roofing", "System repair", "Energy audit"],
   windows_doors: ["Window replacement", "Entry doors", "Patio doors", "Storm windows", "Glass repair"],
-  remodeling: ["Kitchen remodeling", "Bathroom remodeling", "Basement finishing", "Whole-home remodel", "Flooring", "Cabinets"],
-  pest_control: ["Termite control", "Rodent control", "Mosquito control", "Bed bugs", "Quarterly service", "Wildlife removal"],
+  remodeling: [
+    "Kitchen remodeling",
+    "Bathroom remodeling",
+    "Basement finishing",
+    "Whole-home remodel",
+    "Flooring",
+    "Cabinets",
+  ],
+  pest_control: [
+    "Termite control",
+    "Rodent control",
+    "Mosquito control",
+    "Bed bugs",
+    "Quarterly service",
+    "Wildlife removal",
+  ],
   concrete: ["Driveways", "Patios", "Foundation repair", "Stamped concrete", "Sidewalks", "Leveling"],
 };
 
@@ -64,11 +106,31 @@ export const objectiveDescription: Labels<CampaignObjective> = {
 
 export const campaignStatus: Record<CampaignStatus, { label: string; tone: Tone; meaning: string }> = {
   draft: { label: "Draft", tone: "neutral", meaning: "Not submitted yet." },
-  in_review: { label: "In review", tone: "caution", meaning: "Our team is checking the commercial and settings." },
-  changes_requested: { label: "Changes requested", tone: "critical", meaning: "Something needs to change before this can run." },
-  approved: { label: "Approved", tone: "brand", meaning: "Approved by our team. Not yet sent to the provider." },
-  submitted_to_provider: { label: "Sent to provider", tone: "brand", meaning: "Waiting for the advertising provider to confirm. Not on air." },
-  scheduled: { label: "Scheduled", tone: "brand", meaning: "The provider confirmed the schedule. Not on air yet." },
+  in_review: {
+    label: "In review",
+    tone: "caution",
+    meaning: "Our team is checking the commercial and settings.",
+  },
+  changes_requested: {
+    label: "Changes requested",
+    tone: "critical",
+    meaning: "Something needs to change before this can run.",
+  },
+  approved: {
+    label: "Approved",
+    tone: "brand",
+    meaning: "Approved by our team. Not yet sent to the provider.",
+  },
+  submitted_to_provider: {
+    label: "Sent to provider",
+    tone: "brand",
+    meaning: "Waiting for the advertising provider to confirm. Not on air.",
+  },
+  scheduled: {
+    label: "Scheduled",
+    tone: "brand",
+    meaning: "The provider confirmed the schedule. Not on air yet.",
+  },
   live: { label: "Live", tone: "positive", meaning: "The provider confirmed this campaign is delivering." },
   paused: { label: "Paused", tone: "neutral", meaning: "Not delivering. Resume when you are ready." },
   completed: { label: "Completed", tone: "neutral", meaning: "This campaign has ended." },
@@ -118,9 +180,21 @@ export const hazardLabel: Labels<WeatherHazard> = {
 export const evidenceLabel: Record<WeatherEvidence, { label: string; meaning: string; tone: Tone }> = {
   forecast: { label: "Forecast", meaning: "This weather may happen.", tone: "neutral" },
   watch: { label: "Watch", meaning: "Conditions are right for it.", tone: "brand" },
-  warning: { label: "Warning", meaning: "It is happening or about to. This does not mean anything was damaged.", tone: "caution" },
-  observed_report: { label: "Observed report", meaning: "Someone reported seeing it on the ground. Still not proof of damage.", tone: "caution" },
-  confirmed_damage: { label: "Confirmed damage", meaning: "Damage was verified by an inspection or official survey.", tone: "critical" },
+  warning: {
+    label: "Warning",
+    meaning: "It is happening or about to. This does not mean anything was damaged.",
+    tone: "caution",
+  },
+  observed_report: {
+    label: "Observed report",
+    meaning: "Someone reported seeing it on the ground. Still not proof of damage.",
+    tone: "caution",
+  },
+  confirmed_damage: {
+    label: "Confirmed damage",
+    meaning: "Damage was verified by an inspection or official survey.",
+    tone: "critical",
+  },
 };
 export const roleLabel: Labels<Role> = {
   owner: "Owner",

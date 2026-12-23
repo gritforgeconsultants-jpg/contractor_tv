@@ -73,7 +73,11 @@ export const ObjectiveStep = z.object({
 export const ServicesStep = z.object({
   services: z.array(z.string()).min(1, "Choose at least one service to advertise"),
   offer: z.string().trim().max(120, "Keep the offer under 120 characters").default(""),
-  callToAction: z.string().trim().min(3, "Tell viewers what to do next").max(40, "Keep it under 40 characters"),
+  callToAction: z
+    .string()
+    .trim()
+    .min(3, "Tell viewers what to do next")
+    .max(40, "Keep it under 40 characters"),
   landingPage: WebUrl,
   trackingPhone: Phone,
 });
@@ -169,7 +173,9 @@ export type CampaignQuote = z.infer<typeof CampaignQuote>;
 export const SubmitCampaignInput = z.object({
   draftId: Id,
   acceptTerms: z.literal(true, { error: "Accept the advertising terms to continue" }),
-  confirmCreativeRights: z.literal(true, { error: "Confirm you have rights to everything in this commercial" }),
+  confirmCreativeRights: z.literal(true, {
+    error: "Confirm you have rights to everything in this commercial",
+  }),
   /** What the user saw when they clicked. The server re-quotes and rejects with `conflict` on a mismatch. */
   acknowledgedTotalCents: Cents,
 });

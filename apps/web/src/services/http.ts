@@ -13,7 +13,10 @@ const codeByStatus: Record<number, ApiErrorCode> = {
 };
 
 /** Talks to the real backend. Everything it needs to know comes from the endpoint registry. */
-export function createHttpTransport(baseUrl: string, fetcher: typeof fetch = (...args) => fetch(...args)): Transport {
+export function createHttpTransport(
+  baseUrl: string,
+  fetcher: typeof fetch = (...args) => fetch(...args),
+): Transport {
   return async ({ endpoint, input }) => {
     const rest: Record<string, unknown> = { ...(input as object | undefined) };
     const path = endpoint.path.replace(/:(\w+)/g, (_, key: string) => {
@@ -24,7 +27,8 @@ export function createHttpTransport(baseUrl: string, fetcher: typeof fetch = (..
     });
     const hasBody = endpoint.method !== "GET" && endpoint.method !== "DELETE";
     const query = new URLSearchParams();
-    if (!hasBody) for (const [k, v] of Object.entries(rest)) if (v !== undefined && v !== null) query.set(k, String(v));
+    if (!hasBody)
+      for (const [k, v] of Object.entries(rest)) if (v !== undefined && v !== null) query.set(k, String(v));
 
     let response: Response;
     try {
@@ -35,7 +39,10 @@ export function createHttpTransport(baseUrl: string, fetcher: typeof fetch = (..
         body: hasBody ? JSON.stringify(input ?? {}) : undefined,
       });
     } catch {
-      throw new ApiError("unavailable", "We could not reach ContractorTV. Check your connection and try again.");
+      throw new ApiError(
+        "unavailable",
+        "We could not reach ContractorTV. Check your connection and try again.",
+      );
     }
     const body: unknown = await response.json().catch(() => undefined);
     if (response.ok) return body;
@@ -44,6 +51,9 @@ export function createHttpTransport(baseUrl: string, fetcher: typeof fetch = (..
       const { code, message, fieldErrors, requestId } = parsed.data.error;
       throw new ApiError(code, message, fieldErrors, requestId);
     }
-    throw new ApiError(codeByStatus[response.status] ?? "internal", "Something went wrong on our side. Please try again.");
+    throw new ApiError(
+      codeByStatus[response.status] ?? "internal",
+      "Something went wrong on our side. Please try again.",
+    );
   };
 }

@@ -16,7 +16,9 @@ type Area = "app" | "onboarding" | "admin";
 /** Where this person should be instead, or null when they belong here. */
 export function redirectFor(session: Session | null, area: Area, pathname: string): string | null {
   if (!session) return `/login?next=${encodeURIComponent(pathname)}`;
-  const isAdmin = session.memberships.some((m) => m.accountId === session.activeAccountId && m.role === "platform_admin");
+  const isAdmin = session.memberships.some(
+    (m) => m.accountId === session.activeAccountId && m.role === "platform_admin",
+  );
   if (area === "admin") return isAdmin ? null : "/dashboard";
   if (isAdmin) return "/admin";
   if (area === "app") return session.onboardingComplete ? null : "/onboarding";
@@ -33,7 +35,14 @@ export function SessionGate({ area, children }: { area: Area; children: ReactNod
     if (target) router.replace(target);
   }, [target, router]);
 
-  if (isError) return <ErrorState className="min-h-dvh justify-center" message={errorMessage(error)} onRetry={() => void refetch()} />;
+  if (isError)
+    return (
+      <ErrorState
+        className="min-h-dvh justify-center"
+        message={errorMessage(error)}
+        onRetry={() => void refetch()}
+      />
+    );
   if (isPending || target || !data)
     return (
       <div role="status" aria-label="Loading ContractorTV" className="grid min-h-dvh place-items-center">

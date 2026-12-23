@@ -21,5 +21,13 @@ export function eachDay(from: string, to: string): string[] {
 }
 export function monthBounds(iso: string): { from: string; to: string } {
   const d = parseIsoDate(iso);
-  return { from: toIsoDate(new Date(d.getFullYear(), d.getMonth(), 1)), to: toIsoDate(new Date(d.getFullYear(), d.getMonth() + 1, 0)) };
+  return {
+    from: toIsoDate(new Date(d.getFullYear(), d.getMonth(), 1)),
+    to: toIsoDate(new Date(d.getFullYear(), d.getMonth() + 1, 0)),
+  };
+}
+/** First day of the calendar month that many months back. */
+export function monthsAgo(months: number): string {
+  const d = new Date();
+  return toIsoDate(new Date(d.getFullYear(), d.getMonth() - months, 1));
 }
